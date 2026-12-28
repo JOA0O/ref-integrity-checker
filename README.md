@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.0-0F2942?style=flat-square" alt="Release v2.0.0" /></a>
+  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.1-0F2942?style=flat-square" alt="Release v2.0.1" /></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
   <a href="docs/BENCHMARK.en.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
@@ -105,7 +105,7 @@ Evaluated on **`RefIntegrity-Public-Bench-26`**, a fully public, reproducible 26
 ## Quick Start
 
 ### Option 1: Standalone Windows EXE (No Python Required)
-1. Download `RefIntegrityChecker-v2.0.0-win64.exe` from **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** (bundles the Fluent Win11 UI and a compressed CC0 Retraction Watch snapshot for instant offline lookup).
+1. Download `RefIntegrityChecker-v2.0.1-win64.exe` from **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** (bundles the Fluent Win11 UI and a compressed CC0 Retraction Watch snapshot for instant offline lookup).
 2. Double-click to open the modern Fluent Desktop UI, drag & drop PDF / DOCX / BibTeX / RIS / TXT files or folders, or run `--cli` for headless automation.
 
 ### Option 2: Run from Python Source (Windows / macOS / Linux)

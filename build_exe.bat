@@ -19,7 +19,7 @@ echo [2/2] Packaging Windows 11 Fluent Desktop EXE...
 python -m PyInstaller --noconfirm --clean --workpath "build" --distpath "dist" "RefIntegrityChecker.spec"
 echo.
 if %ERRORLEVEL% EQU 0 (
-    echo 打包成功！输出文件在: %~dp0dist\RefIntegrityChecker-v2.0.0-win64.exe
+    echo 打包成功！输出文件在: %~dp0dist\RefIntegrityChecker-v2.0.1-win64.exe
 ) else (
     echo 打包失败，请检查上方错误信息。
 )

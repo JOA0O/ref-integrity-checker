@@ -76,7 +76,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="RefIntegrityChecker-v2.0.0-win64",
+    name="RefIntegrityChecker-v2.0.1-win64",
     icon=str(app_icon_ico) if app_icon_ico.exists() else None,
     debug=False,
     bootloader_ignore_signals=False,

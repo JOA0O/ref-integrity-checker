@@ -7,7 +7,7 @@ import type {
   UiLang,
 } from '../types/audit';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.0.1';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   proxy: '',
@@ -408,7 +408,7 @@ export const UI_TEXT: Record<UiLang, Record<string, string>> = {
     optRecursive: '递归子目录',
     optResume: '断点续传缓存',
     optContext: '正文引文回扫',
-    doiPlaceholder: '输入 DOI 快速核查，如 10.1038/s41586-021-03819-2',
+    doiPlaceholder: '输入 DOI 快速核查...',
     runCheck: '开始四库核查',
     runningCheck: '正在核查...',
     kpiTotal: '文献总数',

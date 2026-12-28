@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Ref Integrity Checker v2.0 — Modern Windows 11 Fluent Desktop Application
+Ref Integrity Checker v2.0.1 — Modern Windows 11 Fluent Desktop Application
 Powered by React + Vite + Tailwind CSS inside a frameless pywebview window,
 backed by the full 4-database Python refcheck engine (PubMed · Crossref · OpenAlex · Retraction Watch).
 
@@ -14,7 +14,9 @@ Modes:
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import json
+import logging
 import os
 import re
 import socket
@@ -22,12 +24,63 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+
+def get_user_state_dir() -> Path:
+    if sys.platform == "win32" and os.environ.get("APPDATA"):
+        base = Path(os.environ["APPDATA"]) / "RefIntegrityChecker"
+    else:
+        base = Path.home() / ".ref-integrity-checker"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+class _SafeFileStream:
+    """Fallback stdout/stderr writer when running as a console=False Windows EXE."""
+
+    def __init__(self, log_file: Path) -> None:
+        self._path = log_file
+        self._lock = threading.Lock()
+        self.encoding = "utf-8"
+
+    def write(self, msg: str) -> int:
+        if not msg:
+            return 0
+        try:
+            with self._lock, open(self._path, "a", encoding="utf-8", errors="replace") as f:
+                f.write(msg)
+        except Exception:
+            pass
+        return len(msg)
+
+    def flush(self) -> None:
+        pass
+
+    def isatty(self) -> bool:
+        return False
+
+
+def _ensure_safe_stdio() -> Path:
+    """Guarantee sys.stdout and sys.stderr are never None in windowed EXE mode."""
+    log_path = get_user_state_dir() / "app.log"
+    if "--cli" not in sys.argv:
+        stream = _SafeFileStream(log_path)
+        if sys.stdout is None:
+            sys.stdout = stream  # type: ignore[assignment]
+        if sys.stderr is None:
+            sys.stderr = stream  # type: ignore[assignment]
+    return log_path
+
+
+APP_LOG_PATH = _ensure_safe_stdio()
+
 from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.serving import make_server
 
 from check_refs import SUPPORTED_EXTS, collect_input_files, main as cli_main
 from refcheck import __version__
@@ -45,13 +98,34 @@ def get_frontend_dist_dir() -> Path:
     return Path(__file__).resolve().parent / "frontend" / "dist"
 
 
-def get_user_state_dir() -> Path:
-    if sys.platform == "win32" and os.environ.get("APPDATA"):
-        base = Path(os.environ["APPDATA"]) / "RefIntegrityChecker"
-    else:
-        base = Path.home() / ".ref-integrity-checker"
-    base.mkdir(parents=True, exist_ok=True)
-    return base
+def get_app_icon_path() -> Path | None:
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / "assets" / "app-icon.ico")
+    candidates.append(get_app_dir() / "assets" / "app-icon.ico")
+    candidates.append(Path(__file__).resolve().parent / "assets" / "app-icon.ico")
+    for p in candidates:
+        if p.exists() and p.is_file():
+            return p
+    return None
+
+
+def _show_win_error(title: str, message: str) -> None:
+    if sys.platform == "win32":
+        try:
+            ctypes.windll.user32.MessageBoxW(0, message, title, 0x10)
+        except Exception:
+            pass
+
+
+def _set_windows_app_id() -> None:
+    if sys.platform == "win32":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                "JOA0O.RefIntegrityChecker.Desktop.2"
+            )
+        except Exception:
+            pass
 
 
 CONFIG_PATH = get_user_state_dir() / "settings.json"
@@ -227,10 +301,16 @@ def _pick_via_tk(is_folder: bool) -> str:
 def create_app(state: BackendState) -> Flask:
     dist_dir = get_frontend_dist_dir()
     app = Flask(__name__, static_folder=str(dist_dir), static_url_path="")
+    # Silence werkzeug console access logs in desktop mode
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
 
     @app.get("/")
     def index() -> Any:
         return send_from_directory(str(dist_dir), "index.html")
+
+    @app.get("/api/health")
+    def api_health() -> Any:
+        return jsonify({"ok": True, "version": __version__})
 
     @app.get("/api/bootstrap")
     def api_bootstrap() -> Any:
@@ -485,7 +565,6 @@ def create_app(state: BackendState) -> Flask:
                         disable_system_proxy=no_proxy,
                     )
 
-                    # Detect bare DOI input vs full citation string
                     cleaned_doi = clean_doi(query)
                     if re.fullmatch(r"10\.\d{4,9}/\S+", cleaned_doi):
                         ref_obj = {
@@ -502,7 +581,6 @@ def create_app(state: BackendState) -> Flask:
                             "fpage": "",
                             "doi": cleaned_doi,
                         }
-                        # Pre-resolve canonical metadata for bare DOI so 4-DB verification matches accurately
                         cr_meta = query_crossref(client, ref_obj, deep_title_search=False)
                         if cr_meta and cr_meta.get("title"):
                             auths_str = ", ".join(cr_meta.get("authors") or [])
@@ -644,6 +722,17 @@ def _pick_free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def _wait_for_port(port: int, timeout_sec: float = 5.0) -> bool:
+    deadline = time.time() + timeout_sec
+    while time.time() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                return True
+        except OSError:
+            time.sleep(0.05)
+    return False
+
+
 class DesktopWindowBridge:
     """JS-to-Python bridge exposed as window.pywebview.api inside the frameless Win11 window."""
 
@@ -708,6 +797,8 @@ def main() -> int:
             sys.stderr = open(os.devnull, "w", encoding="utf-8")
         return cli_main()
 
+    _set_windows_app_id()
+
     web_mode = "--web" in sys.argv
     if web_mode:
         sys.argv.remove("--web")
@@ -721,10 +812,11 @@ def main() -> int:
     port = _pick_free_port()
     url = f"http://127.0.0.1:{port}/"
 
-    def _serve() -> None:
-        flask_app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)
-
-    threading.Thread(target=_serve, daemon=True).start()
+    # Use Werkzeug make_server directly (avoids Flask CLI/Click/Colorama stdout crashes in windowed EXE)
+    http_server = make_server("127.0.0.1", port, flask_app, threaded=True)
+    server_thread = threading.Thread(target=http_server.serve_forever, daemon=True)
+    server_thread.start()
+    _wait_for_port(port, timeout_sec=5.0)
 
     if web_mode:
         import webbrowser
@@ -735,10 +827,15 @@ def main() -> int:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
+            http_server.shutdown()
             return 0
 
     try:
         import webview
+
+        icon_path = get_app_icon_path()
+        wv_storage = get_user_state_dir() / "webview2_cache"
+        wv_storage.mkdir(parents=True, exist_ok=True)
 
         bridge = DesktopWindowBridge()
         win = webview.create_window(
@@ -749,17 +846,43 @@ def main() -> int:
             min_size=(1060, 680),
             frameless=True,
             easy_drag=False,
+            focus=True,
             js_api=bridge,
             background_color="#F8FAFC",
         )
         bridge.window = win
-        webview.start(debug=False)
+        # Passing icon= explicitly both sets the 7-size Apple-style Win11 icon AND bypasses
+        # pywebview's winforms ExtractIconW -> Int32(hicon) 64-bit handle overflow crash.
+        webview.start(
+            debug=False,
+            private_mode=False,
+            storage_path=str(wv_storage),
+            icon=str(icon_path) if icon_path else None,
+        )
+        http_server.shutdown()
         return 0
     except Exception:
-        # Graceful fallback to classic Tkinter GUI if WebView2 runtime is unavailable
-        from gui_app import main as tk_main
+        err_trace = traceback.format_exc()
+        crash_log = get_user_state_dir() / "crash.log"
+        crash_log.write_text(
+            f"[{datetime.now().isoformat()}] Modern WebView2 startup failed:\n{err_trace}\n",
+            encoding="utf-8",
+        )
+        try:
+            from gui_app import main as tk_main
 
-        return tk_main()
+            return tk_main()
+        except Exception:
+            tk_trace = traceback.format_exc()
+            crash_log.write_text(
+                f"[{datetime.now().isoformat()}] Both WebView2 and Tkinter failed:\n{err_trace}\n\n{tk_trace}\n",
+                encoding="utf-8",
+            )
+            _show_win_error(
+                "Ref Integrity Checker Startup Error",
+                f"Failed to launch desktop UI. Crash details saved to:\n{crash_log}",
+            )
+            return 1
 
 
 if __name__ == "__main__":

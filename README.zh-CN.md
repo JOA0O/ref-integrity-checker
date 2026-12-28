@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.0-0F2942?style=flat-square" alt="Release v2.0.0" /></a>
+  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.1-0F2942?style=flat-square" alt="Release v2.0.1" /></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
   <a href="docs/BENCHMARK.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
@@ -103,7 +103,7 @@ flowchart LR
 ## 快速开始
 
 ### 方式一：Windows 独立 EXE（免装 Python，推荐）
-1. 前往 **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** 下载 `RefIntegrityChecker-v2.0.0-win64.exe`（内置全新 Win11 Fluent 桌面界面与离线 Retraction Watch 撤稿库）。
+1. 前往 **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** 下载 `RefIntegrityChecker-v2.0.1-win64.exe`（内置全新 Win11 Fluent 桌面界面与离线 Retraction Watch 撤稿库）。
 2. 双击启动现代图形界面，支持拖拽 PDF / DOCX / BibTeX / RIS / TXT 文件或文件夹直接核查，亦兼容 `--cli` 自动化模式。
 
 ### 方式二：Python 源码运行（Windows / macOS / Linux）
