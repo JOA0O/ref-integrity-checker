@@ -1,0 +1,637 @@
+{
+  "benchmark": "RefIntegrity-Public-Bench-26",
+  "tool_version": "1.1.0",
+  "run_timestamp_utc": "2026-12-28T06:58:58Z",
+  "rw_record_count": 74408,
+  "timings": {
+    "rw_load_sec": 1.74,
+    "pipeline_total_sec": 71.1,
+    "sec_per_ref": 2.73,
+    "stage1_pubmed_sec": 5.06,
+    "stage2_crossref_sec": 39.06,
+    "stage3_openalex_sec": 26.94,
+    "stage4_verdict_sec": 0.0
+  },
+  "metrics": {
+    "total_cases": 26,
+    "exact_correct": 26,
+    "overall_accuracy": 1.0,
+    "binary_issue_detection": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "high_risk_recall": 1.0,
+    "vp_conflict_detection": {
+      "detected": 2,
+      "expected": 2
+    },
+    "retraction_eoc_db_coverage": {
+      "total_retraction_eoc_cases": 9,
+      "PubMed": 8,
+      "Crossref": 1,
+      "OpenAlex": 6,
+      "RetractionWatch": 9,
+      "FourDB_Joint": 9
+    },
+    "per_class": {
+      "VERIFIED": {
+        "support": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "RETRACTED": {
+        "support": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "EXPRESSION_OF_CONCERN": {
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SUSPICIOUS_FABRICATED": {
+        "support": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SUSPICIOUS_MISMATCH": {
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion_matrix": {
+      "VERIFIED": {
+        "VERIFIED": 10,
+        "RETRACTED": 0,
+        "EXPRESSION_OF_CONCERN": 0,
+        "SUSPICIOUS_FABRICATED": 0,
+        "SUSPICIOUS_MISMATCH": 0
+      },
+      "RETRACTED": {
+        "VERIFIED": 0,
+        "RETRACTED": 7,
+        "EXPRESSION_OF_CONCERN": 0,
+        "SUSPICIOUS_FABRICATED": 0,
+        "SUSPICIOUS_MISMATCH": 0
+      },
+      "EXPRESSION_OF_CONCERN": {
+        "VERIFIED": 0,
+        "RETRACTED": 0,
+        "EXPRESSION_OF_CONCERN": 2,
+        "SUSPICIOUS_FABRICATED": 0,
+        "SUSPICIOUS_MISMATCH": 0
+      },
+      "SUSPICIOUS_FABRICATED": {
+        "VERIFIED": 0,
+        "RETRACTED": 0,
+        "EXPRESSION_OF_CONCERN": 0,
+        "SUSPICIOUS_FABRICATED": 4,
+        "SUSPICIOUS_MISMATCH": 0
+      },
+      "SUSPICIOUS_MISMATCH": {
+        "VERIFIED": 0,
+        "RETRACTED": 0,
+        "EXPRESSION_OF_CONCERN": 0,
+        "SUSPICIOUS_FABRICATED": 0,
+        "SUSPICIOUS_MISMATCH": 3
+      }
+    },
+    "db_hit_matrix": [
+      {
+        "ref_num": 11,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Wakefield 1998 Lancet MMR",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 6
+      },
+      {
+        "ref_num": 12,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Mehra/Surgisphere 2020 Lancet COVID-19",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": false,
+          "RetractionWatch": true
+        },
+        "signal_count": 3
+      },
+      {
+        "ref_num": 13,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Obokata 2014 Nature STAP cells",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 4
+      },
+      {
+        "ref_num": 14,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Hwang 2004 Science cloning",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 6
+      },
+      {
+        "ref_num": 15,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Schön 2001 Nature (tests NFKD diacritic + non-clinical retraction)",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 4
+      },
+      {
+        "ref_num": 16,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Potti 2006 Nat Med with split words (tests RW alnum index)",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 4
+      },
+      {
+        "ref_num": 17,
+        "expected": "EXPRESSION_OF_CONCERN",
+        "predicted": "EXPRESSION_OF_CONCERN",
+        "note": "Wu et al. 2010 Nature EoC",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": false,
+          "RetractionWatch": true
+        },
+        "signal_count": 2
+      },
+      {
+        "ref_num": 18,
+        "expected": "EXPRESSION_OF_CONCERN",
+        "predicted": "EXPRESSION_OF_CONCERN",
+        "note": "Kolas et al. 2007 Science EoC",
+        "db_hits": {
+          "PubMed": true,
+          "Crossref": false,
+          "OpenAlex": false,
+          "RetractionWatch": true
+        },
+        "signal_count": 2
+      },
+      {
+        "ref_num": 26,
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "note": "Krendzelak 2014 IEEE ICETA (tests Crossref/OpenAlex/RW complement when absent from PubMed)",
+        "db_hits": {
+          "PubMed": false,
+          "Crossref": true,
+          "OpenAlex": true,
+          "RetractionWatch": true
+        },
+        "signal_count": 5
+      }
+    ],
+    "details": [
+      {
+        "ref_num": 1,
+        "category": "Classic biomedical (Vancouver, no DOI)",
+        "note": "Watson & Crick 1953 Nature",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 2,
+        "category": "Biomedical (Vancouver, no DOI)",
+        "note": "Jinek et al. 2012 Science CRISPR",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 3,
+        "category": "Biomedical (Vancouver, with DOI)",
+        "note": "Jumper et al. 2021 Nature AlphaFold2",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 4,
+        "category": "AI/CS in multidisciplinary journal (no DOI)",
+        "note": "LeCun et al. 2015 Nature Deep Learning",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 5,
+        "category": "AI/CS in multidisciplinary journal (no DOI)",
+        "note": "Silver et al. 2016 Nature AlphaGo",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 6,
+        "category": "Non-PubMed CS conference (with DOI)",
+        "note": "He et al. 2016 CVPR ResNet (tests Crossref/OpenAlex)",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 7,
+        "category": "Biomedical (Vancouver, no DOI)",
+        "note": "Takahashi & Yamanaka 2006 Cell iPSC",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 8,
+        "category": "Epidemiology (Vancouver, no DOI)",
+        "note": "Sung et al. 2021 CA Cancer J Clin GLOBOCAN",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 0.65,
+        "best_char_sim": 0.96,
+        "author_ok": true,
+        "year_diff": 1,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 9,
+        "category": "PDF line-break split-word noise",
+        "note": "Doudna 2014 Science with broken words (tests char_sim anti-FP)",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 0.533,
+        "best_char_sim": 0.933,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 10,
+        "category": "APA format (no DOI)",
+        "note": "Hanahan & Weinberg 2011 Cell",
+        "expected": "VERIFIED",
+        "predicted": "VERIFIED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": ""
+      },
+      {
+        "ref_num": 11,
+        "category": "Famous retraction (no DOI)",
+        "note": "Wakefield 1998 Lancet MMR",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, OpenAlex, RetractionWatch"
+      },
+      {
+        "ref_num": 12,
+        "category": "Famous retraction (with DOI)",
+        "note": "Mehra/Surgisphere 2020 Lancet COVID-19",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 0.952,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, RetractionWatch"
+      },
+      {
+        "ref_num": 13,
+        "category": "Famous retraction (no DOI)",
+        "note": "Obokata 2014 Nature STAP cells",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, OpenAlex, RetractionWatch"
+      },
+      {
+        "ref_num": 14,
+        "category": "Famous retraction (no DOI)",
+        "note": "Hwang 2004 Science cloning",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 0.952,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, OpenAlex, RetractionWatch"
+      },
+      {
+        "ref_num": 15,
+        "category": "Physics/materials retraction + diacritic author",
+        "note": "Schön 2001 Nature (tests NFKD diacritic + non-clinical retraction)",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, OpenAlex, RetractionWatch"
+      },
+      {
+        "ref_num": 16,
+        "category": "Retraction + PDF split-word noise (no DOI)",
+        "note": "Potti 2006 Nat Med with split words (tests RW alnum index)",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 0.5,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: PubMed, OpenAlex, RetractionWatch"
+      },
+      {
+        "ref_num": 17,
+        "category": "Pure Expression of Concern",
+        "note": "Wu et al. 2010 Nature EoC",
+        "expected": "EXPRESSION_OF_CONCERN",
+        "predicted": "EXPRESSION_OF_CONCERN",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中关注声明: PubMed, RetractionWatch"
+      },
+      {
+        "ref_num": 18,
+        "category": "Pure Expression of Concern",
+        "note": "Kolas et al. 2007 Science EoC",
+        "expected": "EXPRESSION_OF_CONCERN",
+        "predicted": "EXPRESSION_OF_CONCERN",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中关注声明: PubMed, RetractionWatch"
+      },
+      {
+        "ref_num": 19,
+        "category": "Fully fabricated LLM hallucination A",
+        "note": "Non-existent Nature Biomed Eng paper",
+        "expected": "SUSPICIOUS_FABRICATED",
+        "predicted": "SUSPICIOUS_FABRICATED",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 0.4,
+        "best_char_sim": 0.309,
+        "author_ok": false,
+        "year_diff": 13,
+        "vp_conflict": false,
+        "risk_note": "四大数据库均无可靠匹配(最高相似度 0.40)"
+      },
+      {
+        "ref_num": 20,
+        "category": "Fully fabricated LLM hallucination B",
+        "note": "Non-existent Sci Transl Med paper",
+        "expected": "SUSPICIOUS_FABRICATED",
+        "predicted": "SUSPICIOUS_FABRICATED",
+        "correct": true,
+        "best_source": "Crossref_Deep",
+        "best_f1": 0.462,
+        "best_char_sim": 0.476,
+        "author_ok": false,
+        "year_diff": 61,
+        "vp_conflict": false,
+        "risk_note": "四大数据库均无可靠匹配(最高相似度 0.48)"
+      },
+      {
+        "ref_num": 21,
+        "category": "Volume/page hijacking hallucination A",
+        "note": "Reuses real Nature 2021;596:583 volume/page with fake title & authors",
+        "expected": "SUSPICIOUS_FABRICATED",
+        "predicted": "SUSPICIOUS_FABRICATED",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 0.462,
+        "best_char_sim": 0.429,
+        "author_ok": false,
+        "year_diff": 0,
+        "vp_conflict": true,
+        "risk_note": "四大数据库均无可靠匹配(最高相似度 0.46); 卷期页码冲突: PubMed PMID:34265844 (2021, Nature 596:583-589) 实际为 ['Jumper', 'Evans']《Highly accurate protein structure prediction with AlphaFold.》"
+      },
+      {
+        "ref_num": 22,
+        "category": "Volume/page hijacking hallucination B",
+        "note": "Reuses real Science 2012;337:816 volume/page with fake title & authors",
+        "expected": "SUSPICIOUS_FABRICATED",
+        "predicted": "SUSPICIOUS_FABRICATED",
+        "correct": true,
+        "best_source": "Crossref_Deep",
+        "best_f1": 0.667,
+        "best_char_sim": 0.559,
+        "author_ok": false,
+        "year_diff": 1,
+        "vp_conflict": true,
+        "risk_note": "四大数据库均无可靠匹配(最高相似度 0.67); 卷期页码冲突: PubMed PMID:22745249 (2012, Science 337:816-21) 实际为 ['Jinek', 'Chylinski']《A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity.》"
+      },
+      {
+        "ref_num": 23,
+        "category": "Wrong authors on real title",
+        "note": "AlphaFold title + year with fabricated authors",
+        "expected": "SUSPICIOUS_MISMATCH",
+        "predicted": "SUSPICIOUS_MISMATCH",
+        "correct": true,
+        "best_source": "PubMed",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": false,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "作者不符"
+      },
+      {
+        "ref_num": 24,
+        "category": "Wrong year (+8 yrs) on real paper",
+        "note": "CRISPR 2012 paper cited as 2020",
+        "expected": "SUSPICIOUS_MISMATCH",
+        "predicted": "SUSPICIOUS_MISMATCH",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 1.0,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 8,
+        "vp_conflict": false,
+        "risk_note": "年份相差8年"
+      },
+      {
+        "ref_num": 25,
+        "category": "Altered title + wrong year (+6 yrs)",
+        "note": "Deep Learning 2015 altered title & cited as 2021",
+        "expected": "SUSPICIOUS_MISMATCH",
+        "predicted": "SUSPICIOUS_MISMATCH",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 0.833,
+        "best_char_sim": 0.906,
+        "author_ok": false,
+        "year_diff": 2,
+        "vp_conflict": false,
+        "risk_note": "作者不符"
+      },
+      {
+        "ref_num": 26,
+        "category": "Non-PubMed IEEE conference retraction",
+        "note": "Krendzelak 2014 IEEE ICETA (tests Crossref/OpenAlex/RW complement when absent from PubMed)",
+        "expected": "RETRACTED",
+        "predicted": "RETRACTED",
+        "correct": true,
+        "best_source": "Crossref",
+        "best_f1": 0.889,
+        "best_char_sim": 1.0,
+        "author_ok": true,
+        "year_diff": 0,
+        "vp_conflict": false,
+        "risk_note": "命中撤稿数据库: Crossref, OpenAlex, RetractionWatch"
+      }
+    ]
+  }
+}

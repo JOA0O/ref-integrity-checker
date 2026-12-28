@@ -1,0 +1,33 @@
+{
+  "dataset_name": "RefIntegrity-Public-Bench-26",
+  "version": "1.1.0",
+  "description": "26 fully public, anonymized benchmark references spanning 5 risk verdicts, Vancouver/APA formats, short titles, PDF word-split noise, non-PubMed CS/IEEE papers & retractions, famous biomedical retractions, pure Expressions of Concern, LLM-hallucinated references (including volume/page hijacking), and metadata mismatches.",
+  "cases": [
+    {"ref_num": 1, "expected": "VERIFIED", "category": "Classic biomedical (Vancouver, no DOI)", "note": "Watson & Crick 1953 Nature"},
+    {"ref_num": 2, "expected": "VERIFIED", "category": "Biomedical (Vancouver, no DOI)", "note": "Jinek et al. 2012 Science CRISPR"},
+    {"ref_num": 3, "expected": "VERIFIED", "category": "Biomedical (Vancouver, with DOI)", "note": "Jumper et al. 2021 Nature AlphaFold2"},
+    {"ref_num": 4, "expected": "VERIFIED", "category": "AI/CS in multidisciplinary journal (no DOI)", "note": "LeCun et al. 2015 Nature Deep Learning"},
+    {"ref_num": 5, "expected": "VERIFIED", "category": "AI/CS in multidisciplinary journal (no DOI)", "note": "Silver et al. 2016 Nature AlphaGo"},
+    {"ref_num": 6, "expected": "VERIFIED", "category": "Non-PubMed CS conference (with DOI)", "note": "He et al. 2016 CVPR ResNet (tests Crossref/OpenAlex)"},
+    {"ref_num": 7, "expected": "VERIFIED", "category": "Biomedical (Vancouver, no DOI)", "note": "Takahashi & Yamanaka 2006 Cell iPSC"},
+    {"ref_num": 8, "expected": "VERIFIED", "category": "Epidemiology (Vancouver, no DOI)", "note": "Sung et al. 2021 CA Cancer J Clin GLOBOCAN"},
+    {"ref_num": 9, "expected": "VERIFIED", "category": "PDF line-break split-word noise", "note": "Doudna 2014 Science with broken words (tests char_sim anti-FP)"},
+    {"ref_num": 10, "expected": "VERIFIED", "category": "APA format (no DOI)", "note": "Hanahan & Weinberg 2011 Cell"},
+    {"ref_num": 11, "expected": "RETRACTED", "category": "Famous retraction (no DOI)", "note": "Wakefield 1998 Lancet MMR"},
+    {"ref_num": 12, "expected": "RETRACTED", "category": "Famous retraction (with DOI)", "note": "Mehra/Surgisphere 2020 Lancet COVID-19"},
+    {"ref_num": 13, "expected": "RETRACTED", "category": "Famous retraction (no DOI)", "note": "Obokata 2014 Nature STAP cells"},
+    {"ref_num": 14, "expected": "RETRACTED", "category": "Famous retraction (no DOI)", "note": "Hwang 2004 Science cloning"},
+    {"ref_num": 15, "expected": "RETRACTED", "category": "Physics/materials retraction + diacritic author", "note": "Schön 2001 Nature (tests NFKD diacritic + non-clinical retraction)"},
+    {"ref_num": 16, "expected": "RETRACTED", "category": "Retraction + PDF split-word noise (no DOI)", "note": "Potti 2006 Nat Med with split words (tests RW alnum index)"},
+    {"ref_num": 17, "expected": "EXPRESSION_OF_CONCERN", "category": "Pure Expression of Concern", "note": "Wu et al. 2010 Nature EoC"},
+    {"ref_num": 18, "expected": "EXPRESSION_OF_CONCERN", "category": "Pure Expression of Concern", "note": "Kolas et al. 2007 Science EoC"},
+    {"ref_num": 19, "expected": "SUSPICIOUS_FABRICATED", "category": "Fully fabricated LLM hallucination A", "note": "Non-existent Nature Biomed Eng paper"},
+    {"ref_num": 20, "expected": "SUSPICIOUS_FABRICATED", "category": "Fully fabricated LLM hallucination B", "note": "Non-existent Sci Transl Med paper"},
+    {"ref_num": 21, "expected": "SUSPICIOUS_FABRICATED", "category": "Volume/page hijacking hallucination A", "note": "Reuses real Nature 2021;596:583 volume/page with fake title & authors"},
+    {"ref_num": 22, "expected": "SUSPICIOUS_FABRICATED", "category": "Volume/page hijacking hallucination B", "note": "Reuses real Science 2012;337:816 volume/page with fake title & authors"},
+    {"ref_num": 23, "expected": "SUSPICIOUS_MISMATCH", "category": "Wrong authors on real title", "note": "AlphaFold title + year with fabricated authors"},
+    {"ref_num": 24, "expected": "SUSPICIOUS_MISMATCH", "category": "Wrong year (+8 yrs) on real paper", "note": "CRISPR 2012 paper cited as 2020"},
+    {"ref_num": 25, "expected": "SUSPICIOUS_MISMATCH", "category": "Altered title + wrong year (+6 yrs)", "note": "Deep Learning 2015 altered title & cited as 2021"},
+    {"ref_num": 26, "expected": "RETRACTED", "category": "Non-PubMed IEEE conference retraction", "note": "Krendzelak 2014 IEEE ICETA (tests Crossref/OpenAlex/RW complement when absent from PubMed)"}
+  ]
+}

@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" width="1120" height="660" font-family="'Segoe UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">
+  <!-- Canvas Background -->
+  <rect width="1120" height="660" rx="14" fill="#F4F7F5"/>
+
+  <!-- Top Header Banner -->
+  <rect x="20" y="18" width="1080" height="66" rx="10" fill="#1F4E3D"/>
+  <text x="44" y="48" fill="#FFFFFF" font-size="20" font-weight="700">Ref Integrity Checker — 四库联合参考文献撤稿与真实性核查架构</text>
+  <text x="44" y="70" fill="#D2E8DF" font-size="12.5">Four-Database Verification Pipeline: PubMed · Crossref · OpenAlex · Retraction Watch | v1.1.0</text>
+  <rect x="916" y="34" width="164" height="32" rx="16" fill="#2A6650" stroke="#8AC5B0" stroke-width="1"/>
+  <text x="998" y="54" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">GUI · CLI · Windows EXE</text>
+
+  <!-- Layer 1: Input & Extraction -->
+  <g>
+    <rect x="20" y="102" width="230" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="20" y="102" width="230" height="28" rx="10" fill="#1F4E3D"/>
+    <rect x="20" y="120" width="230" height="10" fill="#1F4E3D"/>
+    <text x="34" y="121" fill="#FFFFFF" font-size="12.5" font-weight="700">① 多格式输入层</text>
+    <text x="34" y="150" fill="#1E293B" font-size="12" font-weight="600">• PDF 论文（自动识别单/双栏）</text>
+    <text x="34" y="171" fill="#1E293B" font-size="12" font-weight="600">• Word (.docx) 稿件与文献表</text>
+    <text x="34" y="192" fill="#1E293B" font-size="12" font-weight="600">• 纯文本 (.txt / .md) 清单</text>
+    <text x="34" y="213" fill="#64748B" font-size="11">支持单文件 / 文件夹递归 / 拖拽</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="250" y1="163" x2="280" y2="163" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="289,163 278,157 278,169" fill="#2A624D"/>
+
+  <g>
+    <rect x="290" y="102" width="380" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="290" y="102" width="380" height="28" rx="10" fill="#1F4E3D"/>
+    <rect x="290" y="120" width="380" height="10" fill="#1F4E3D"/>
+    <text x="304" y="121" fill="#FFFFFF" font-size="12.5" font-weight="700">② 版式解析与字段结构化 (extractor.py)</text>
+    <text x="304" y="149" fill="#1E293B" font-size="11.5">• 双栏/单栏阅读序还原，过滤页眉页脚、边栏行号与 Author Query</text>
+    <text x="304" y="170" fill="#1E293B" font-size="11.5">• 兼容 Vancouver / Oxford / APA 编号（1. / [1] / (1) / 无编号）</text>
+    <text x="304" y="191" fill="#1E293B" font-size="11.5">• 结构化切分：第一作者 · 标题 · 期刊 · 年份 · 卷期首页 · DOI</text>
+    <text x="304" y="212" fill="#475569" font-size="11">• 自动检测文献缺号 + NFKD 变音符号归一化 (utils.py)</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="670" y1="163" x2="700" y2="163" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="709,163 698,157 698,169" fill="#2A624D"/>
+
+  <g>
+    <rect x="710" y="102" width="390" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="710" y="102" width="390" height="28" rx="10" fill="#2A624D"/>
+    <rect x="710" y="120" width="390" height="10" fill="#2A624D"/>
+    <text x="724" y="121" fill="#FFFFFF" font-size="12.5" font-weight="700">③ 正文引文上下文回扫引擎 (仅对风险文献按需触发)</text>
+    <text x="724" y="149" fill="#1E293B" font-size="11.5">• 回扫原稿正文，支持 [12]、[10-14]、[11, 13–15] 复合引文标号</text>
+    <text x="724" y="170" fill="#1E293B" font-size="11.5">• 提取所在页码 + 前后 140 字符原句，辅助评估正文结论影响</text>
+    <text x="724" y="191" fill="#1E293B" font-size="11.5">• 支持 --skip-context 加速清单核查，支持 --resume 断点续传</text>
+    <text x="724" y="212" fill="#475569" font-size="11">• 线程安全 HttpClient：代理 / 直连 / 重试 / REFCHECK_MAILTO</text>
+  </g>
+
+  <!-- Vertical arrow Layer 1 -> Layer 2 -->
+  <line x1="480" y1="224" x2="480" y2="244" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="480,252 474,241 486,241" fill="#2A624D"/>
+
+  <!-- Layer 2: Four-Stage Four-Database Verification Pipeline -->
+  <rect x="20" y="254" width="1080" height="214" rx="12" fill="#EAF2EE" stroke="#B7CFC4" stroke-width="1.5"/>
+  <text x="38" y="278" fill="#183D30" font-size="13.5" font-weight="700">④ 四库联合递进核查流水线 (pipeline.py)</text>
+  <text x="358" y="278" fill="#4A6B5D" font-size="11.5">粗筛极速分流 → 并发精准补全 → 批量撤稿扫描与深度复核 → 本地全量撤稿库交叉印证</text>
+
+  <!-- Stage 1: PubMed -->
+  <g>
+    <rect x="36" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="36" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="36" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="48" y="311" fill="#FFFFFF" font-size="12" font-weight="700">Stage 1 · PubMed (NCBI)</text>
+    <text x="48" y="338" fill="#0F172A" font-size="11.5" font-weight="600">db_pubmed.py</text>
+    <text x="48" y="357" fill="#334155" font-size="11">• Pass 1: 含作者 ecitmatch 批量检索</text>
+    <text x="48" y="374" fill="#334155" font-size="11">• Pass 2: 无作者二轮检索，专抓</text>
+    <text x="58" y="390" fill="#B91C1C" font-size="11" font-weight="600">「卷期页码被他文占用」假文献</text>
+    <text x="48" y="408" fill="#334155" font-size="11">• efetch XML 解析官方撤稿标签：</text>
+    <text x="58" y="424" fill="#475569" font-size="10.5">Retracted / EoC / CommentsCorrections</text>
+    <text x="48" y="443" fill="#1F4E3D" font-size="10.5" font-weight="600">→ 高置信条目直通 Stage 3，其余分流</text>
+  </g>
+
+  <!-- Arrow S1 -> S2 -->
+  <line x1="278" y1="372" x2="296" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="304,372 294,366 294,378" fill="#2A624D"/>
+
+  <!-- Stage 2: Crossref -->
+  <g>
+    <rect x="304" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="304" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="304" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="316" y="311" fill="#FFFFFF" font-size="12" font-weight="700">Stage 2 · Crossref REST API</text>
+    <text x="316" y="338" fill="#0F172A" font-size="11.5" font-weight="600">db_crossref.py (并发线程池)</text>
+    <text x="316" y="357" fill="#334155" font-size="11">• 1. 优先 DOI 直查 /works/{doi}</text>
+    <text x="316" y="374" fill="#334155" font-size="11">• 2. 无 DOI 走 query.bibliographic</text>
+    <text x="316" y="391" fill="#334155" font-size="11">• 覆盖理工/社科/会议全学科文献</text>
+    <text x="316" y="408" fill="#334155" font-size="11">• 解析撤稿信号：update-to、</text>
+    <text x="326" y="424" fill="#475569" font-size="10.5">relation 与标题 Retracted 前缀</text>
+    <text x="316" y="443" fill="#1F4E3D" font-size="10.5" font-weight="600">→ 支持 JSON 缓存，中断秒续</text>
+  </g>
+
+  <!-- Arrow S2 -> S3 -->
+  <line x1="546" y1="372" x2="564" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="572,372 562,366 562,378" fill="#2A624D"/>
+
+  <!-- Stage 3: OpenAlex + Deep Check -->
+  <g>
+    <rect x="572" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="572" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="572" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="584" y="311" fill="#FFFFFF" font-size="12" font-weight="700">Stage 3 · OpenAlex + 深度复核</text>
+    <text x="584" y="338" fill="#0F172A" font-size="11.5" font-weight="600">db_openalex.py</text>
+    <text x="584" y="357" fill="#334155" font-size="11">• 40 DOI/批 极速扫全量 is_retracted</text>
+    <text x="584" y="374" fill="#334155" font-size="11">• 对仍未确认条目触发双库深度复核：</text>
+    <text x="594" y="391" fill="#334155" font-size="11">- Crossref query.title 精确标题查</text>
+    <text x="594" y="408" fill="#334155" font-size="11">- OpenAlex /works?search= 兜底</text>
+    <text x="584" y="425" fill="#475569" font-size="10.5">• 新发现 DOI 自动补扫 is_retracted</text>
+    <text x="584" y="443" fill="#1F4E3D" font-size="10.5" font-weight="600">→ 显著压低漏检与单库缺录误报</text>
+  </g>
+
+  <!-- Arrow S3 -> S4 -->
+  <line x1="814" y1="372" x2="832" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="840,372 830,366 830,378" fill="#2A624D"/>
+
+  <!-- Stage 4: Retraction Watch + Verdict -->
+  <g>
+    <rect x="840" y="292" width="244" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="840" y="292" width="244" height="28" rx="9" fill="#183D30"/>
+    <rect x="840" y="310" width="244" height="10" fill="#183D30"/>
+    <text x="852" y="311" fill="#FFFFFF" font-size="12" font-weight="700">Stage 4 · Retraction Watch 终判</text>
+    <text x="852" y="338" fill="#0F172A" font-size="11.5" font-weight="600">db_retraction_watch.py (CC0)</text>
+    <text x="852" y="357" fill="#334155" font-size="11">• 本地三重内存索引（7.4 万+条）：</text>
+    <text x="862" y="373" fill="#334155" font-size="10.8">DOI · NormTitle · Alnum(抗断词)</text>
+    <text x="852" y="391" fill="#334155" font-size="11">• Token F1 + char_sim 二次消歧</text>
+    <text x="852" y="408" fill="#334155" font-size="11">• 剔除纯 Correction/Erratum 干扰</text>
+    <text x="852" y="425" fill="#475569" font-size="10.5">• 输出撤稿日期 / 原因 / 声明 DOI</text>
+    <text x="852" y="443" fill="#1F4E3D" font-size="10.5" font-weight="600">→ 汇总四库证据生成五级风险结论</text>
+  </g>
+
+  <!-- Vertical arrow Layer 2 -> Layer 3 -->
+  <line x1="560" y1="468" x2="560" y2="488" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="560,496 554,485 566,485" fill="#2A624D"/>
+
+  <!-- Layer 3 Left: 5-Level Verdict System -->
+  <g>
+    <rect x="20" y="498" width="600" height="142" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <text x="36" y="522" fill="#183D30" font-size="13" font-weight="700">⑤ 五级清晰风险分级体系</text>
+
+    <!-- Badge 1 -->
+    <rect x="36" y="534" width="108" height="90" rx="7" fill="#FFC7CE" stroke="#E599A3" stroke-width="1"/>
+    <text x="90" y="556" text-anchor="middle" fill="#9C0006" font-size="11.5" font-weight="700">已撤稿</text>
+    <text x="90" y="572" text-anchor="middle" fill="#9C0006" font-size="9.5" font-weight="600">RETRACTED</text>
+    <text x="90" y="592" text-anchor="middle" fill="#7A0005" font-size="9.5">任一库命中撤稿</text>
+    <text x="90" y="608" text-anchor="middle" fill="#7A0005" font-size="9.5">必须退修/替换</text>
+
+    <!-- Badge 2 -->
+    <rect x="152" y="534" width="108" height="90" rx="7" fill="#FFE699" stroke="#DFC066" stroke-width="1"/>
+    <text x="206" y="556" text-anchor="middle" fill="#806000" font-size="11.5" font-weight="700">关注声明</text>
+    <text x="206" y="572" text-anchor="middle" fill="#806000" font-size="9.5" font-weight="600">EoC</text>
+    <text x="206" y="592" text-anchor="middle" fill="#6E5200" font-size="9.5">Expression of</text>
+    <text x="206" y="608" text-anchor="middle" fill="#6E5200" font-size="9.5">Concern 提示评估</text>
+
+    <!-- Badge 3 -->
+    <rect x="268" y="534" width="112" height="90" rx="7" fill="#F4CCCC" stroke="#D99B9B" stroke-width="1"/>
+    <text x="324" y="556" text-anchor="middle" fill="#990000" font-size="11.5" font-weight="700">高危疑似虚假</text>
+    <text x="324" y="572" text-anchor="middle" fill="#990000" font-size="9.5" font-weight="600">FABRICATED</text>
+    <text x="324" y="592" text-anchor="middle" fill="#780000" font-size="9.5">四库无可靠匹配</text>
+    <text x="324" y="608" text-anchor="middle" fill="#780000" font-size="9.5">或卷页被他文占用</text>
+
+    <!-- Badge 4 -->
+    <rect x="388" y="534" width="108" height="90" rx="7" fill="#FFF2CC" stroke="#E0CF9B" stroke-width="1"/>
+    <text x="442" y="556" text-anchor="middle" fill="#7F6000" font-size="11.5" font-weight="700">元数据不符</text>
+    <text x="442" y="572" text-anchor="middle" fill="#7F6000" font-size="9.5" font-weight="600">MISMATCH</text>
+    <text x="442" y="592" text-anchor="middle" fill="#6B5000" font-size="9.5">标题相近但作者</text>
+    <text x="442" y="608" text-anchor="middle" fill="#6B5000" font-size="9.5">或年份明显冲突</text>
+
+    <!-- Badge 5 -->
+    <rect x="504" y="534" width="100" height="90" rx="7" fill="#E2EFDA" stroke="#B6D1A7" stroke-width="1"/>
+    <text x="554" y="556" text-anchor="middle" fill="#375623" font-size="11.5" font-weight="700">真实有效</text>
+    <text x="554" y="572" text-anchor="middle" fill="#375623" font-size="9.5" font-weight="600">VERIFIED</text>
+    <text x="554" y="592" text-anchor="middle" fill="#2A441B" font-size="9.5">多维校验通过</text>
+    <text x="554" y="608" text-anchor="middle" fill="#2A441B" font-size="9.5">无撤稿信号</text>
+  </g>
+
+  <!-- Arrow Layer 3 Left -> Right -->
+  <line x1="620" y1="569" x2="640" y2="569" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="649,569 638,563 638,575" fill="#2A624D"/>
+
+  <!-- Layer 3 Right: Deliverables -->
+  <g>
+    <rect x="650" y="498" width="450" height="142" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <text x="666" y="522" fill="#183D30" font-size="13" font-weight="700">⑥ 标准多模态交付物 (reporter.py &amp; gui_app.py)</text>
+
+    <rect x="666" y="534" width="134" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="733" y="556" text-anchor="middle" fill="#1F4E3D" font-size="12" font-weight="700">Excel 明细表</text>
+    <text x="733" y="573" text-anchor="middle" fill="#475569" font-size="10">.xlsx (4 Sheets)</text>
+    <text x="733" y="592" text-anchor="middle" fill="#334155" font-size="9.5">总览 / 撤稿与EoC</text>
+    <text x="733" y="608" text-anchor="middle" fill="#334155" font-size="9.5">疑似虚假 / 全量表</text>
+
+    <rect x="810" y="534" width="134" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="877" y="556" text-anchor="middle" fill="#1F4E3D" font-size="12" font-weight="700">Word 审阅报告</text>
+    <text x="877" y="573" text-anchor="middle" fill="#475569" font-size="10">.docx 结构化文档</text>
+    <text x="877" y="592" text-anchor="middle" fill="#334155" font-size="9.5">分级汇总 + 撤稿详情</text>
+    <text x="877" y="608" text-anchor="middle" fill="#334155" font-size="9.5">正文引用句直接归档</text>
+
+    <rect x="954" y="534" width="130" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="1019" y="556" text-anchor="middle" fill="#1F4E3D" font-size="12" font-weight="700">JSON &amp; GUI</text>
+    <text x="1019" y="573" text-anchor="middle" fill="#475569" font-size="10">.json + Tkinter 看板</text>
+    <text x="1019" y="592" text-anchor="middle" fill="#334155" font-size="9.5">全字段机器可读数据</text>
+    <text x="1019" y="608" text-anchor="middle" fill="#334155" font-size="9.5">实时 KPI 卡片与日志</text>
+  </g>
+</svg>
