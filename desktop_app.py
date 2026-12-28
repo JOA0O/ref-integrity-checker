@@ -256,6 +256,21 @@ class BackendState:
             self._rw_path = rw_path
             return db
 
+    def preload_rw_silent(self) -> None:
+        """Warm up local Retraction Watch index in background without touching the network."""
+        try:
+            local_file = RetractionWatchDB.resolve_local_file()
+            if local_file and local_file.exists():
+                with self._rw_lock:
+                    if self._rw_db is None:
+                        db = RetractionWatchDB(local_file)
+                        with open(os.devnull, "w", encoding="utf-8") as dn, contextlib.redirect_stdout(dn):
+                            db.load()
+                        self._rw_db = db
+                        self._rw_path = local_file
+        except Exception:
+            pass
+
     def create_job(self, stage: str) -> dict[str, Any]:
         job_id = uuid.uuid4().hex[:12]
         job: dict[str, Any] = {
@@ -733,34 +748,39 @@ def _wait_for_port(port: int, timeout_sec: float = 5.0) -> bool:
     return False
 
 
-class DesktopWindowBridge:
-    """JS-to-Python bridge exposed as window.pywebview.api inside the frameless Win11 window."""
+_ACTIVE_WINDOW: Any = None
+_WINDOW_MAXIMIZED: bool = False
 
-    def __init__(self) -> None:
-        self.window: Any = None
-        self._maximized = False
+
+class DesktopWindowBridge:
+    """
+    JS-to-Python bridge exposed as window.pywebview.api.
+    IMPORTANT: Keep ZERO non-callable instance attributes on this class so pywebview's
+    recursive API introspector never traverses .NET WinForms/WebView2 COM objects.
+    """
 
     def minimize(self) -> None:
-        if self.window:
-            self.window.minimize()
+        if _ACTIVE_WINDOW is not None:
+            _ACTIVE_WINDOW.minimize()
 
     def toggle_maximize(self) -> bool:
-        if not self.window:
+        global _WINDOW_MAXIMIZED
+        if _ACTIVE_WINDOW is None:
             return False
-        if self._maximized:
-            self.window.restore()
-            self._maximized = False
+        if _WINDOW_MAXIMIZED:
+            _ACTIVE_WINDOW.restore()
+            _WINDOW_MAXIMIZED = False
         else:
-            self.window.maximize()
-            self._maximized = True
-        return self._maximized
+            _ACTIVE_WINDOW.maximize()
+            _WINDOW_MAXIMIZED = True
+        return _WINDOW_MAXIMIZED
 
     def close(self) -> None:
-        if self.window:
-            self.window.destroy()
+        if _ACTIVE_WINDOW is not None:
+            _ACTIVE_WINDOW.destroy()
 
     def pick_file(self) -> str:
-        if not self.window:
+        if _ACTIVE_WINDOW is None:
             return _pick_via_tk(is_folder=False)
         import webview
 
@@ -771,17 +791,17 @@ class DesktopWindowBridge:
             "BibTeX / RIS (*.bib;*.ris)",
             "All files (*.*)",
         )
-        res = self.window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=False, file_types=file_types)
+        res = _ACTIVE_WINDOW.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=False, file_types=file_types)
         if res and len(res) > 0:
             return str(res[0])
         return ""
 
     def pick_folder(self) -> str:
-        if not self.window:
+        if _ACTIVE_WINDOW is None:
             return _pick_via_tk(is_folder=True)
         import webview
 
-        res = self.window.create_file_dialog(webview.FOLDER_DIALOG)
+        res = _ACTIVE_WINDOW.create_file_dialog(webview.FOLDER_DIALOG)
         if res and len(res) > 0:
             return str(res[0])
         return ""
@@ -830,7 +850,11 @@ def main() -> int:
             http_server.shutdown()
             return 0
 
+    # Warm up local Retraction Watch index silently in background so first check is instant
+    threading.Thread(target=state.preload_rw_silent, daemon=True).start()
+
     try:
+        global _ACTIVE_WINDOW
         import webview
 
         icon_path = get_app_icon_path()
@@ -850,7 +874,7 @@ def main() -> int:
             js_api=bridge,
             background_color="#F8FAFC",
         )
-        bridge.window = win
+        _ACTIVE_WINDOW = win
         # Passing icon= explicitly both sets the 7-size Apple-style Win11 icon AND bypasses
         # pywebview's winforms ExtractIconW -> Int32(hicon) 64-bit handle overflow crash.
         webview.start(

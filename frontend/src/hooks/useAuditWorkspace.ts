@@ -108,7 +108,7 @@ export function useAuditWorkspace() {
           setIsUpdatingRw(false);
           showToast(String(err));
         }
-      }, 450);
+      }, 200);
     },
     [stopPolling, showToast],
   );

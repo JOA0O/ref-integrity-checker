@@ -7,7 +7,7 @@ import type {
   UiLang,
 } from '../types/audit';
 
-export const APP_VERSION = '2.0.1';
+export const APP_VERSION = '2.0.2';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   proxy: '',
