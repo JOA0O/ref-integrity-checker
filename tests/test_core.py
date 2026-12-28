@@ -11,6 +11,7 @@ from refcheck.db_retraction_watch import RetractionWatchDB
 from refcheck.extractor import (
     _citation_bracket_contains,
     clean_footer_noise,
+    extract_document,
     parse_single_reference,
 )
 from refcheck.pipeline import _classify_retraction_severity
@@ -107,6 +108,48 @@ class TestExtractor(unittest.TestCase):
         self.assertTrue(_citation_bracket_contains("10-14", 12))
         self.assertTrue(_citation_bracket_contains("3, 8, 11–15", 14))
         self.assertFalse(_citation_bracket_contains("1-5, 8", 7))
+
+    def test_extract_bibtex_and_ris(self) -> None:
+        bib_content = (
+            "@article{jumper2021,\n"
+            "  author = {Jumper, John and Evans, Richard},\n"
+            "  title = {Highly accurate protein structure prediction with {AlphaFold}},\n"
+            "  journal = {Nature},\n"
+            "  year = {2021},\n"
+            "  volume = {596},\n"
+            "  pages = {583--589},\n"
+            "  doi = {10.1038/s41586-021-03819-2}\n"
+            "}\n"
+        )
+        ris_content = (
+            "TY  - JOUR\n"
+            "AU  - Wakefield, AJ\n"
+            "TI  - Ileal-lymphoid-nodular hyperplasia in children\n"
+            "JO  - Lancet\n"
+            "PY  - 1998\n"
+            "VL  - 351\n"
+            "SP  - 637\n"
+            "EP  - 641\n"
+            "DO  - 10.1016/S0140-6736(97)11096-0\n"
+            "ER  -\n"
+        )
+        with tempfile.TemporaryDirectory() as td:
+            bib_p = Path(td) / "sample.bib"
+            ris_p = Path(td) / "sample.ris"
+            bib_p.write_text(bib_content, encoding="utf-8")
+            ris_p.write_text(ris_content, encoding="utf-8")
+
+            b_doc = extract_document(bib_p)
+            self.assertEqual(b_doc["ref_count"], 1)
+            self.assertEqual(b_doc["refs"][0]["first_author"], "Jumper")
+            self.assertEqual(b_doc["refs"][0]["doi"], "10.1038/s41586-021-03819-2")
+            self.assertEqual(b_doc["refs"][0]["fpage"], "583")
+
+            r_doc = extract_document(ris_p)
+            self.assertEqual(r_doc["ref_count"], 1)
+            self.assertEqual(r_doc["refs"][0]["first_author"], "Wakefield")
+            self.assertEqual(r_doc["refs"][0]["year"], "1998")
+            self.assertEqual(r_doc["refs"][0]["fpage"], "637")
 
 
 class TestRetractionLogic(unittest.TestCase):

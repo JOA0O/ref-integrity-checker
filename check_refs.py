@@ -33,7 +33,7 @@ from refcheck.pipeline import run_pipeline
 from refcheck.reporter import build_excel_report, build_word_report
 from refcheck.utils import DEFAULT_MAILTO, HttpClient
 
-SUPPORTED_EXTS = {".pdf", ".docx", ".txt", ".md"}
+SUPPORTED_EXTS = {".pdf", ".docx", ".txt", ".md", ".bib", ".ris"}
 BASE_DIR = Path(__file__).resolve().parent
 
 

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v1.1.0-1F4E3D?style=flat-square" alt="Release v1.1.0" /></a>
+  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.0-0F2942?style=flat-square" alt="Release v2.0.0" /></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
   <a href="docs/BENCHMARK.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
@@ -19,6 +19,14 @@
 ---
 
 面向学术期刊编辑、审稿人与科研作者的自动化参考文献完整性核查工具。联合检索 **PubMed · Crossref · OpenAlex · Retraction Watch** 四大权威数据库，一次性筛查稿件中的 **已撤稿文献**、**关注声明 (Expression of Concern)**、**AI 编造/拼凑虚假文献** 以及 **作者/年份严重错引**，自动回扫正文引用上下文并交付彩色 Excel 明细表与结构化 Word 审阅报告。
+
+---
+
+## Windows 11 Fluent 桌面界面预览
+
+![Ref Integrity Checker Win11 Fluent UI](.stitch/designs/batch-check.png)
+
+> **v2.0.0 全新现代桌面端（`desktop_app.py` + React/TypeScript/Vite + pywebview）**：无边框 Windows 11 Fluent 美学，半透明 Mica 左侧导航、拖放导入 **PDF / DOCX / BibTeX / RIS / TXT**、DOI 快速核查、4 张语义 KPI 卡片、高密度可排序数据表、右侧固定 **证据审查抽屉**（原稿 vs 权威数据库逐项对照 + 撤稿/卷页冲突实证 + 正文引文上下文）、实时日志终端、明暗主题与中英一键切换——**100% 完整保留全部原有四库核查、断点续传、Excel/Word/JSON 导出及 `--cli` 命令行能力**。完整设计规范见 [DESIGN.md](DESIGN.md)。
 
 ---
 
@@ -91,9 +99,8 @@ flowchart LR
 ## 快速开始
 
 ### 方式一：Windows 独立 EXE（免装 Python，推荐）
-1. 前往 **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** 下载 `RefIntegrityChecker-v1.1.0-win64.exe`（已内置离线 Retraction Watch 撤稿库）。
-2. 双击启动图形界面选择文件/文件夹，或直接将待查论文拖拽到 EXE 图标上即可核查。
-3. 点击界面「↻ 在线更新撤稿库」可随时同步 Crossref 官方最新撤稿数据。
+1. 前往 **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** 下载 `RefIntegrityChecker-v2.0.0-win64.exe`（内置全新 Win11 Fluent 桌面界面与离线 Retraction Watch 撤稿库）。
+2. 双击启动现代图形界面，支持拖拽 PDF / DOCX / BibTeX / RIS / TXT 文件或文件夹直接核查，亦兼容 `--cli` 自动化模式。
 
 ### 方式二：Python 源码运行（Windows / macOS / Linux）
 ```bash
@@ -101,10 +108,14 @@ git clone https://github.com/JOA0O/ref-integrity-checker.git
 cd ref-integrity-checker
 pip install -r requirements.txt
 
-# 启动图形界面
+# 构建 React 前端（首次）并启动全新 Win11 Fluent 桌面端
+cd frontend && npm install && npm run build && cd ..
+python desktop_app.py
+
+# 或启动经典轻量 Tkinter 界面（无需 Node.js）
 python gui_app.py
 
-# 命令行核查单篇论文
+# 命令行核查单篇论文（支持 PDF / DOCX / BibTeX / RIS / TXT / MD）
 python check_refs.py "path/to/paper.pdf"
 
 # 批量核查整个文件夹（开启断点续传）

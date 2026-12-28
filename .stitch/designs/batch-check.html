@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ref Integrity Checker — Academic Literature Verification</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#310001",
+            "primary-fixed": "#d1e4ff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#43474d",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed-variant": "#005137",
+            "on-primary-fixed-variant": "#314863",
+            "surface-variant": "#d3e4fe",
+            "on-secondary-fixed": "#002114",
+            "on-tertiary": "#ffffff",
+            "primary": "#001428",
+            "secondary-fixed": "#85f8c4",
+            "on-primary-container": "#7991af",
+            "surface": "#f8f9ff",
+            "secondary-container": "#82f5c1",
+            "secondary-fixed-dim": "#68dba9",
+            "inverse-surface": "#213145",
+            "secondary": "#006c4a",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary-fixed": "#410002",
+            "inverse-primary": "#b0c9e8",
+            "surface-bright": "#f8f9ff",
+            "surface-container-highest": "#d3e4fe",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#011d35",
+            "surface-container": "#e5eeff",
+            "tertiary-container": "#580004",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-container": "#ff4f46",
+            "outline": "#74777e",
+            "surface-tint": "#49607c",
+            "on-primary": "#ffffff",
+            "on-surface": "#0b1c30",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#ffdad6",
+            "background": "#f8f9ff",
+            "primary-fixed-dim": "#b0c9e8",
+            "on-tertiary-fixed-variant": "#93000b",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "primary-container": "#0f2942",
+            "on-background": "#0b1c30",
+            "outline-variant": "#c3c6ce",
+            "on-secondary-container": "#00714e",
+            "inverse-on-surface": "#eaf1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ],
+            "mono": [
+              "JetBrains Mono",
+              "monospace"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c3c6ce;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #74777e;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- 1. Frameless Windows 11 Title Bar -->
+<header class="h-9 bg-surface-container-low/95 backdrop-blur-md border-b border-outline-variant/60 flex items-center justify-between pl-3 pr-0 shrink-0 z-30">
+<div class="flex items-center gap-2">
+<div class="w-5 h-5 rounded bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<span class="text-xs font-bold font-headline tracking-tight text-primary">Ref Integrity Checker</span>
+<span class="text-[10px] font-mono-code text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/50">v2.4.1</span>
+</div>
+<div class="flex items-center gap-4">
+<!-- Subtle Database Readiness Pill -->
+<div class="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant/70 rounded-full px-2.5 py-0.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="text-[11px] font-medium text-on-surface-variant">Retraction Watch: <span class="font-mono-code font-semibold text-on-surface">74,408</span> records ready</span>
+</div>
+<!-- Windows 11 Caption Buttons -->
+<div class="flex items-center h-9">
+<button class="w-11 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" title="Minimize">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="w-11 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" title="Maximize">
+<span class="material-symbols-outlined text-[14px]">check_box_outline_blank</span>
+</button>
+<button class="w-11 h-full flex items-center justify-center text-on-surface-variant hover:bg-error hover:text-on-error transition-colors" title="Close">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Desktop Application Body -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- 2. Slim Translucent Mica Left Navigation Sidebar -->
+<aside class="w-56 bg-surface-container-low/85 backdrop-blur-xl border-r border-outline-variant/70 flex flex-col justify-between shrink-0 py-3 px-2.5 z-20">
+<div class="space-y-1">
+<div class="px-2.5 pb-2 mb-1 border-b border-outline-variant/40">
+<p class="text-[10px] font-semibold tracking-wider text-on-surface-variant uppercase">Workspace</p>
+</div>
+<button class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-primary bg-surface-container border-l-2 border-primary shadow-sm transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<span>Batch Check</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">search</span>
+<span>Single Lookup</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>History</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">database</span>
+<span>Databases</span>
+</button>
+<button class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface transition-all duration-150">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+<span>Settings</span>
+</button>
+</div>
+<!-- Bottom Pinned Database Status Footer -->
+<div class="bg-surface-container-lowest/80 border border-outline-variant/60 rounded-lg p-2.5 space-y-2.5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider">4-DB Engine</span>
+<span class="text-[10px] font-mono-code text-secondary font-semibold">Online</span>
+</div>
+<div class="grid grid-cols-2 gap-1.5 text-[11px]">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">PubMed</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">Crossref</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">OpenAlex</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">RetractWatch</span>
+</div>
+</div>
+<button class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded bg-surface-container hover:bg-surface-container-high text-primary text-[11px] font-semibold border border-outline-variant/60 transition-all active:scale-[0.98]" id="update-rw-btn">
+<span class="material-symbols-outlined text-[14px]">sync</span>
+<span>Update RW DB</span>
+</button>
+</div>
+</aside>
+<!-- Main Content & Right Inspector Split -->
+<div class="flex-1 flex flex-col min-w-0 bg-surface">
+<!-- Main Workspace Row -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Center Canvas -->
+<main class="flex-1 flex flex-col min-w-0 p-3.5 gap-3 overflow-hidden">
+<!-- 3. Top Import & DOI Quick-Search Action Bar -->
+<section class="grid grid-cols-12 gap-3 shrink-0">
+<!-- Left Zone: Dashed Drag-and-Drop Import Bar -->
+<div class="col-span-7 bg-surface-container-lowest border border-dashed border-outline/60 rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3 hover:border-primary/60 transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">upload_file</span>
+</div>
+<div class="min-w-0">
+<p class="text-xs font-semibold text-on-surface truncate">Drop PDF, DOCX, BibTeX, RIS, or TXT</p>
+<div class="flex items-center gap-1.5 mt-1 flex-wrap">
+<button class="toggle-chip active-chip text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed border border-primary/20 transition-all" type="button">Recursive</button>
+<button class="toggle-chip active-chip text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed border border-primary/20 transition-all" type="button">Resume Cache</button>
+<button class="toggle-chip active-chip text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed border border-primary/20 transition-all" type="button">In-Text Context</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-medium border border-outline-variant/60 transition-all active:scale-[0.98]">Select File</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-xs font-medium border border-outline-variant/60 transition-all active:scale-[0.98]">Select Folder</button>
+</div>
+</div>
+<!-- Right Zone: Inline DOI Quick-Search -->
+<div class="col-span-5 bg-surface-container-lowest border border-outline-variant/70 rounded-lg px-3.5 py-2.5 flex items-center gap-2 shadow-sm">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">tag</span>
+<input class="w-full pl-8 pr-2.5 py-1.5 text-xs font-mono-code bg-surface border border-outline-variant/70 rounded-lg text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="10.1038/s41586-021-03819-2" type="text"/>
+</div>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+<span>Run 4-DB Check</span>
+</button>
+</div>
+</section>
+<!-- 4. Compact 4-Card KPI Summary Grid -->
+<section class="grid grid-cols-4 gap-3 shrink-0">
+<!-- Total -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg px-3.5 py-2.5 shadow-sm flex items-center justify-between">
+<div>
+<p class="text-[11px] font-medium text-on-surface-variant">Total Screened</p>
+<p class="text-xl font-bold font-mono-code text-on-surface mt-0.5">26</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">library_books</span>
+</div>
+</div>
+<!-- Verified -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg px-3.5 py-2.5 shadow-sm flex items-center justify-between">
+<div>
+<p class="text-[11px] font-medium text-on-surface-variant">Verified</p>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<p class="text-xl font-bold font-mono-code text-secondary">10</p>
+<span class="text-[10px] font-medium text-secondary">38.5%</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<!-- Retracted -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg px-3.5 py-2.5 shadow-sm flex items-center justify-between">
+<div>
+<p class="text-[11px] font-medium text-on-surface-variant">Retracted</p>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<p class="text-xl font-bold font-mono-code text-error">7</p>
+<span class="text-[10px] font-medium text-on-tertiary-fixed-variant bg-tertiary-fixed px-1.5 py-0.2 rounded">2 EoC</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-lg bg-error-container/60 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">cancel</span>
+</div>
+</div>
+<!-- Suspected Fake -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg px-3.5 py-2.5 shadow-sm flex items-center justify-between">
+<div>
+<p class="text-[11px] font-medium text-on-surface-variant">Suspected Fake</p>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<p class="text-xl font-bold font-mono-code text-on-tertiary-fixed-variant">7</p>
+<span class="text-[10px] font-medium text-on-surface-variant">Fabricated &amp; Mismatch</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed/70 flex items-center justify-center text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+</div>
+</section>
+<!-- 5. Center Dense Sortable Data Table Workspace -->
+<section class="flex-1 bg-surface-container-lowest border border-outline-variant/70 rounded-lg shadow-sm flex flex-col min-h-0 overflow-hidden">
+<!-- Table Utility Bar -->
+<div class="px-3.5 py-2 border-b border-outline-variant/60 flex items-center justify-between gap-3 bg-surface-container-low/40 shrink-0">
+<div class="flex items-center gap-2 flex-1">
+<div class="relative w-56">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-8 pr-2.5 py-1 text-xs bg-surface-container-lowest border border-outline-variant/70 rounded-lg text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" id="table-search" placeholder="Filter title, author, DOI..." type="text"/>
+</div>
+<div class="flex items-center gap-1" id="status-filters">
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary transition-all" data-filter="all">All (7)</button>
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all" data-filter="Verified">Verified</button>
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all" data-filter="Retracted">Retracted</button>
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all" data-filter="EoC">EoC</button>
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all" data-filter="Suspected Fake">Suspected Fake</button>
+<button class="filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all" data-filter="Mismatch">Mismatch</button>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="text-[10px] font-medium text-on-surface-variant mr-1">Export:</span>
+<button class="px-2 py-1 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/70 text-[11px] font-medium text-on-surface flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-secondary">table_view</span>
+<span>Excel</span>
+</button>
+<button class="px-2 py-1 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/70 text-[11px] font-medium text-on-surface flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-primary">description</span>
+<span>Word</span>
+</button>
+<button class="px-2 py-1 rounded bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/70 text-[11px] font-medium text-on-surface flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">data_object</span>
+<span>JSON</span>
+</button>
+</div>
+</div>
+<!-- Dense Sortable Data Table -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low/70 sticky top-0 z-10 border-b border-outline-variant/70 text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
+<tr>
+<th class="py-2 pl-3.5 pr-2 w-10">#</th>
+<th class="py-2 px-2.5">Paper Title &amp; Authors</th>
+<th class="py-2 px-2.5 w-48">DOI</th>
+<th class="py-2 px-2.5 w-16">Year</th>
+<th class="py-2 px-2.5 w-28">Source</th>
+<th class="py-2 pl-2.5 pr-3.5 w-32 text-right">Risk Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40 text-xs" id="references-tbody">
+<!-- Rows populated by JS for clean interactivity -->
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- 6. Right Docked Evidence Inspector Drawer -->
+<aside class="w-[370px] bg-surface-container-lowest border-l border-outline-variant/70 flex flex-col shrink-0 overflow-hidden">
+<!-- Top Verdict Header -->
+<div class="p-3.5 border-b border-outline-variant/60 bg-surface-container-low/40 shrink-0">
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Evidence Inspector</span>
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-error-container text-on-error-container" id="inspector-badge">Retracted</span>
+</div>
+<h2 class="text-xs font-bold text-on-surface leading-snug line-clamp-2" id="inspector-title">Hydroxychloroquine or chloroquine with or without a macrolide for treatment of COVID-19: a multinational registry analysis</h2>
+<!-- 4-Database Hit Badges -->
+<div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-container/40 text-on-secondary-container text-[10px] font-semibold border border-secondary/20">
+<span class="material-symbols-outlined text-[12px]">check</span> PubMed
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-container/40 text-on-secondary-container text-[10px] font-semibold border border-secondary/20">
+<span class="material-symbols-outlined text-[12px]">check</span> Crossref
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-container/40 text-on-secondary-container text-[10px] font-semibold border border-secondary/20">
+<span class="material-symbols-outlined text-[12px]">check</span> OpenAlex
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-on-error-container text-[10px] font-semibold border border-error/20" id="rw-hit-badge">
+<span class="material-symbols-outlined text-[12px]">gavel</span> RW Hit
+              </span>
+</div>
+</div>
+<!-- Scrollable Inspector Content -->
+<div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+<!-- Side-by-Side / Field-by-Field Comparison -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[11px] font-semibold text-on-surface">Metadata Verification</span>
+<span class="text-[10px] text-on-surface-variant">Submitted vs. Authoritative</span>
+</div>
+<div class="border border-outline-variant/60 rounded-lg divide-y divide-outline-variant/40 text-[11px] overflow-hidden">
+<div class="p-2 bg-surface">
+<div class="text-[10px] font-semibold text-on-surface-variant uppercase">Authors</div>
+<div class="text-on-surface mt-0.5" id="comp-authors-sub">Mehra MR, Desai SS, Ruschitzka F, Patel AN</div>
+<div class="text-secondary font-medium mt-0.5 flex items-center gap-1" id="comp-authors-auth">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+<span>Matches Crossref &amp; PubMed</span>
+</div>
+</div>
+<div class="p-2 bg-surface-container-lowest">
+<div class="text-[10px] font-semibold text-on-surface-variant uppercase">Journal &amp; Year</div>
+<div class="text-on-surface mt-0.5" id="comp-journal">The Lancet • 2020</div>
+</div>
+<div class="p-2 bg-surface">
+<div class="text-[10px] font-semibold text-on-surface-variant uppercase">Volume / Pages</div>
+<div class="font-mono-code text-on-surface mt-0.5" id="comp-vol">S0140-6736(20)31180-6</div>
+</div>
+<div class="p-2 bg-surface-container-lowest">
+<div class="text-[10px] font-semibold text-on-surface-variant uppercase">DOI</div>
+<div class="font-mono-code text-primary mt-0.5 break-all" id="comp-doi">10.1016/S0140-6736(20)31180-6</div>
+</div>
+</div>
+</div>
+<!-- Retraction Notice / Conflict Evidence Box -->
+<div class="bg-error-container/35 border border-error/30 rounded-lg p-3 space-y-1.5" id="conflict-box">
+<div class="flex items-center gap-1.5 text-error font-semibold text-xs">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">report</span>
+<span id="conflict-title">Retraction Watch Notice</span>
+</div>
+<div class="text-[11px] text-on-surface space-y-1">
+<p><span class="font-semibold">Retraction Date:</span> <span class="font-mono-code" id="conflict-date">2020-06-04</span></p>
+<p><span class="font-semibold">Reasons:</span> <span id="conflict-reason">Concerns regarding veracity of primary data and Surgisphere audit refusal.</span></p>
+<p><span class="font-semibold">Notice DOI:</span> <span class="font-mono-code text-error" id="conflict-doi">10.1016/S0140-6736(20)31324-6</span></p>
+</div>
+</div>
+<!-- In-Text Citation Context Snippet -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[11px] font-semibold text-on-surface">In-Text Citation Context</span>
+<span class="text-[10px] font-mono-code text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded" id="context-page">Page 4, Para 2</span>
+</div>
+<div class="bg-surface border border-outline-variant/60 rounded-lg p-2.5 text-[11px] text-on-surface-variant leading-relaxed">
+<span id="context-snippet">"...initial observational cohorts suggested potential cardiac toxicity signals in hospitalized patients <mark class="bg-error-container text-on-error-container font-mono-code font-semibold px-1 rounded">[12]</mark>, though subsequent randomized trials..."</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- 7. Compact Bottom Status Bar -->
+<footer class="h-7 bg-surface-container-low border-t border-outline-variant/70 px-3.5 flex items-center justify-between text-[11px] text-on-surface-variant shrink-0">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-medium text-on-surface">Pipeline Complete:</span>
+<span>4-DB Cross-Verification (26/26)</span>
+</div>
+<span class="text-outline-variant">|</span>
+<span class="font-mono-code">Elapsed: 4.82s</span>
+</div>
+<button class="flex items-center gap-1 px-2 py-0.5 rounded hover:bg-surface-container text-primary font-medium transition-colors" id="live-log-toggle">
+<span class="material-symbols-outlined text-[14px]">terminal</span>
+<span>Live Log</span>
+</button>
+</footer>
+</div>
+</div>
+<!-- Expandable Live Log Drawer (Hidden by default) -->
+<div class="hidden fixed bottom-7 right-0 left-56 h-36 bg-inverse-surface text-inverse-on-surface border-t border-outline p-3 font-mono-code text-[11px] overflow-y-auto z-40 shadow-lg" id="live-log-drawer">
+<div class="flex items-center justify-between mb-1.5 text-inverse-primary font-semibold">
+<span>[Pipeline Live Log]</span>
+<button class="hover:text-on-primary" id="close-log-btn">Close</button>
+</div>
+<div class="space-y-0.5 opacity-90">
+<p>[14:22:01.104] Loaded Retraction Watch local SQLite index (74,408 records).</p>
+<p>[14:22:01.412] Parsed 26 references from manuscript_draft_v3.docx (In-Text Context enabled).</p>
+<p>[14:22:03.890] Crossref &amp; OpenAlex batch query completed (26/26).</p>
+<p class="text-tertiary-fixed">[14:22:05.924] ALERT: 7 Retracted, 2 EoC, 7 Suspected Fake / Mismatch flagged.</p>
+</div>
+</div>
+<script>
+    const rowsData = [
+      {
+        id: 1,
+        title: "Highly accurate protein structure prediction with AlphaFold",
+        authors: "Jumper J, Evans R, Pritzel A, Green T, Figurnov M, et al.",
+        doi: "10.1038/s41586-021-03819-2",
+        year: "2021",
+        source: "Crossref",
+        status: "Verified",
+        journal: "Nature • 2021",
+        vol: "Vol 596, pp. 583–589",
+        authStatus: "Matches Crossref, PubMed & OpenAlex",
+        authMatch: true,
+        conflictTitle: "No Integrity Issues Found",
+        conflictDate: "N/A",
+        conflictReason: "Verified against all 4 authoritative databases. No retraction or expression of concern.",
+        conflictDoi: "None",
+        page: "Page 2, Para 1",
+        snippet: "...structural biology has been transformed by deep learning models such as AlphaFold <mark class='bg-secondary-container text-on-secondary-container font-mono-code font-semibold px-1 rounded'>[1]</mark>, achieving atomic-level accuracy..."
+      },
+      {
+        id: 2,
+        title: "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+        authors: "Wakefield AJ, Murch SH, Anthony A, Linnell J, Casson DM, et al.",
+        doi: "10.1016/S0140-6736(97)11096-0",
+        year: "1998",
+        source: "RetractWatch",
+        status: "Retracted",
+        journal: "The Lancet • 1998",
+        vol: "Vol 351(9103), pp. 637–641",
+        authStatus: "Matches Crossref & PubMed",
+        authMatch: true,
+        conflictTitle: "Retraction Watch Notice",
+        conflictDate: "2010-02-02",
+        conflictReason: "Ethical misconduct, falsified patient data, and undisclosed conflicts of interest.",
+        conflictDoi: "10.1016/S0140-6736(10)60175-4",
+        page: "Page 3, Para 4",
+        snippet: "...historical vaccine hesitancy narratives frequently trace back to the discredited 1998 case series <mark class='bg-error-container text-on-error-container font-mono-code font-semibold px-1 rounded'>[4]</mark>..."
+      },
+      {
+        id: 3,
+        title: "Hydroxychloroquine or chloroquine with or without a macrolide for treatment of COVID-19: a multinational registry analysis",
+        authors: "Mehra MR, Desai SS, Ruschitzka F, Patel AN",
+        doi: "10.1016/S0140-6736(20)31180-6",
+        year: "2020",
+        source: "RetractWatch",
+        status: "Retracted",
+        journal: "The Lancet • 2020",
+        vol: "S0140-6736(20)31180-6",
+        authStatus: "Matches Crossref & PubMed",
+        authMatch: true,
+        conflictTitle: "Retraction Watch Notice",
+        conflictDate: "2020-06-04",
+        conflictReason: "Concerns regarding veracity of primary data and Surgisphere audit refusal.",
+        conflictDoi: "10.1016/S0140-6736(20)31324-6",
+        page: "Page 4, Para 2",
+        snippet: "...initial observational cohorts suggested potential cardiac toxicity signals in hospitalized patients <mark class='bg-error-container text-on-error-container font-mono-code font-semibold px-1 rounded'>[12]</mark>, though subsequent randomized trials..."
+      },
+      {
+        id: 4,
+        title: "Expression of concern: MicroRNA-21 regulates tumor suppressor PTEN in hepatocellular carcinoma",
+        authors: "Wu H, Zhang Y, Chen L, Wang Q",
+        doi: "10.1002/hep.23891",
+        year: "2010",
+        source: "PubMed",
+        status: "EoC",
+        journal: "Hepatology • 2010",
+        vol: "Vol 52(4), pp. 1342–1351",
+        authStatus: "Matches PubMed & Crossref",
+        authMatch: true,
+        conflictTitle: "Expression of Concern",
+        conflictDate: "2022-11-15",
+        conflictReason: "Image duplication concerns in Figure 3B; institutional investigation ongoing.",
+        conflictDoi: "10.1002/hep.32891",
+        page: "Page 6, Para 1",
+        snippet: "...downregulation of PTEN via miR-21 pathways has been reported in hepatic neoplasms <mark class='bg-tertiary-fixed text-on-tertiary-fixed-variant font-mono-code font-semibold px-1 rounded'>[17]</mark>..."
+      },
+      {
+        id: 5,
+        title: "Autonomous DNA nanorobots for targeted glioblastoma ablation in phase III human trials",
+        authors: "Kowalski M, Petrov V, Zhang X",
+        doi: "10.1126/science.abh9921",
+        year: "2023",
+        source: "OpenAlex",
+        status: "Suspected Fake",
+        journal: "Science • 2023 (Claimed)",
+        vol: "Vol 381, pp. 412–419 (Hijacked)",
+        authStatus: "DOI resolves to unrelated geophysics paper",
+        authMatch: false,
+        conflictTitle: "Fabricated / Hallucinated Citation",
+        conflictDate: "Detected 2025",
+        conflictReason: "Title & authors absent from all 4 databases; DOI belongs to an unrelated 2021 geophysics article.",
+        conflictDoi: "N/A",
+        page: "Page 8, Para 3",
+        snippet: "...recent clinical breakthroughs utilizing autonomous DNA nanorobots demonstrated 94% remission <mark class='bg-tertiary-fixed text-on-tertiary-fixed-variant font-mono-code font-semibold px-1 rounded'>[21]</mark>..."
+      },
+      {
+        id: 6,
+        title: "Highly accurate protein structure prediction with AlphaFold",
+        authors: "Smith J, Doe A, Johnson R (Mismatched)",
+        doi: "10.1038/s41586-021-03819-2",
+        year: "2021",
+        source: "Crossref",
+        status: "Mismatch",
+        journal: "Nature • 2021",
+        vol: "Vol 596, pp. 583–589",
+        authStatus: "Author mismatch: Crossref lists Jumper J, Evans R...",
+        authMatch: false,
+        conflictTitle: "Metadata Discrepancy",
+        conflictDate: "Detected 2025",
+        conflictReason: "Submitted author list does not match authoritative Crossref/PubMed records for this DOI.",
+        conflictDoi: "N/A",
+        page: "Page 9, Para 1",
+        snippet: "...as demonstrated by Smith et al. in their landmark AlphaFold study <mark class='bg-tertiary-fixed text-on-tertiary-fixed-variant font-mono-code font-semibold px-1 rounded'>[24]</mark>..."
+      },
+      {
+        id: 7,
+        title: "CRISPR-Cas9 gene editing for sickle cell disease and beta-thalassemia",
+        authors: "Frangoul H, Altshuler D, Cappellini MD, Chen YS, Domm J, et al.",
+        doi: "10.1056/NEJMoa2031054",
+        year: "2021",
+        source: "PubMed",
+        status: "Verified",
+        journal: "New England Journal of Medicine • 2021",
+        vol: "Vol 384, pp. 252–260",
+        authStatus: "Matches Crossref, PubMed & OpenAlex",
+        authMatch: true,
+        conflictTitle: "No Integrity Issues Found",
+        conflictDate: "N/A",
+        conflictReason: "Verified against all 4 authoritative databases. No retraction or expression of concern.",
+        conflictDoi: "None",
+        page: "Page 10, Para 2",
+        snippet: "...sustained fetal hemoglobin induction was observed following ex vivo CRISPR-Cas9 editing <mark class='bg-secondary-container text-on-secondary-container font-mono-code font-semibold px-1 rounded'>[26]</mark>..."
+      }
+    ];
+
+    let selectedId = 3;
+    let activeFilter = "all";
+    let searchQuery = "";
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "Verified":
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container/50 text-on-secondary-container">Verified</span>`;
+        case "Retracted":
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-error-container text-on-error-container">Retracted</span>`;
+        case "EoC":
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">EoC</span>`;
+        case "Suspected Fake":
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">Suspected Fake</span>`;
+        case "Mismatch":
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">Mismatch</span>`;
+        default:
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant">${status}</span>`;
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("references-tbody");
+      const filtered = rowsData.filter(row => {
+        const matchesFilter = activeFilter === "all" || row.status === activeFilter;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = !q || row.title.toLowerCase().includes(q) || row.authors.toLowerCase().includes(q) || row.doi.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      tbody.innerHTML = filtered.map(row => {
+        const isSelected = row.id === selectedId;
+        const rowClass = isSelected
+          ? "bg-primary-fixed/40 border-l-2 border-l-primary cursor-pointer transition-colors"
+          : "hover:bg-surface-container-low/70 cursor-pointer transition-colors";
+        return `
+          <tr data-id="${row.id}" class="${rowClass}">
+            <td class="py-2.5 pl-3.5 pr-2 font-mono-code text-on-surface-variant">${row.id}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-semibold text-on-surface line-clamp-1">${row.title}</div>
+              <div class="text-[11px] text-on-surface-variant line-clamp-1 mt-0.5">${row.authors}</div>
+            </td>
+            <td class="py-2.5 px-2.5 font-mono-code text-[11px] text-primary break-all">${row.doi}</td>
+            <td class="py-2.5 px-2.5 font-mono-code text-on-surface-variant">${row.year}</td>
+            <td class="py-2.5 px-2.5 text-on-surface-variant">${row.source}</td>
+            <td class="py-2.5 pl-2.5 pr-3.5 text-right">${getStatusBadge(row.status)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          selectedId = Number(tr.dataset.id);
+          renderTable();
+          updateInspector(selectedId);
+        });
+      });
+    }
+
+    function updateInspector(id) {
+      const row = rowsData.find(r => r.id === id);
+      if (!row) return;
+
+      document.getElementById("inspector-title").textContent = row.title;
+      const badgeEl = document.getElementById("inspector-badge");
+      badgeEl.textContent = row.status;
+      badgeEl.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold " + (
+        row.status === "Verified"
+          ? "bg-secondary-container/50 text-on-secondary-container"
+          : row.status === "Retracted"
+            ? "bg-error-container text-on-error-container"
+            : "bg-tertiary-fixed text-on-tertiary-fixed-variant"
+      );
+
+      document.getElementById("comp-authors-sub").textContent = row.authors;
+      const authEl = document.getElementById("comp-authors-auth");
+      authEl.className = "font-medium mt-0.5 flex items-center gap-1 " + (row.authMatch ? "text-secondary" : "text-error");
+      authEl.innerHTML = `<span class="material-symbols-outlined text-[13px]">${row.authMatch ? "verified" : "error"}</span><span>${row.authStatus}</span>`;
+
+      document.getElementById("comp-journal").textContent = row.journal;
+      document.getElementById("comp-vol").textContent = row.vol;
+      document.getElementById("comp-doi").textContent = row.doi;
+
+      const conflictBox = document.getElementById("conflict-box");
+      if (row.status === "Verified") {
+        conflictBox.className = "bg-secondary-container/30 border border-secondary/30 rounded-lg p-3 space-y-1.5";
+        conflictBox.querySelector("div").className = "flex items-center gap-1.5 text-secondary font-semibold text-xs";
+      } else {
+        conflictBox.className = "bg-error-container/35 border border-error/30 rounded-lg p-3 space-y-1.5";
+        conflictBox.querySelector("div").className = "flex items-center gap-1.5 text-error font-semibold text-xs";
+      }
+
+      document.getElementById("conflict-title").textContent = row.conflictTitle;
+      document.getElementById("conflict-date").textContent = row.conflictDate;
+      document.getElementById("conflict-reason").textContent = row.conflictReason;
+      document.getElementById("conflict-doi").textContent = row.conflictDoi;
+      document.getElementById("context-page").textContent = row.page;
+      document.getElementById("context-snippet").innerHTML = row.snippet;
+    }
+
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-pill").forEach(b => {
+          b.className = "filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-all";
+        });
+        btn.className = "filter-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary transition-all";
+        renderTable();
+      });
+    });
+
+    document.getElementById("table-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    document.querySelectorAll(".toggle-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("bg-primary-fixed");
+        chip.classList.toggle("text-on-primary-fixed");
+        chip.classList.toggle("bg-surface-container");
+        chip.classList.toggle("text-on-surface-variant");
+      });
+    });
+
+    const logDrawer = document.getElementById("live-log-drawer");
+    document.getElementById("live-log-toggle").addEventListener("click", () => {
+      logDrawer.classList.toggle("hidden");
+    });
+    document.getElementById("close-log-btn").addEventListener("click", () => {
+      logDrawer.classList.add("hidden");
+    });
+
+    renderTable();
+    updateInspector(selectedId);
+  </script>
+</body></html>

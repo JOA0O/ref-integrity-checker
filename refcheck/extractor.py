@@ -529,6 +529,153 @@ def extract_from_text(txt_path: Path) -> dict[str, Any]:
     }
 
 
+def _extract_first_author_surname(authors_str: str) -> str:
+    if not authors_str:
+        return ""
+    first = re.split(r"\s+and\s+|;", authors_str, maxsplit=1, flags=re.I)[0].strip()
+    if "," in first:
+        return first.split(",", 1)[0].strip().strip("{}")
+    toks = [t.strip("{},.") for t in first.split() if len(t.strip("{},.")) >= 2]
+    return toks[-1] if toks else ""
+
+
+def extract_from_bibtex(bib_path: Path) -> dict[str, Any]:
+    """Parse standard BibTeX (.bib) entries without external dependencies."""
+    text = bib_path.read_text(encoding="utf-8", errors="replace")
+    entry_starts = [m.start() for m in re.finditer(r"@\w+\s*\{", text)]
+    parsed: list[dict[str, Any]] = []
+
+    for idx, start in enumerate(entry_starts):
+        end = entry_starts[idx + 1] if idx + 1 < len(entry_starts) else len(text)
+        block = text[start:end]
+        if re.match(r"@(?:comment|preamble|string)\b", block, re.I):
+            continue
+
+        fields: dict[str, str] = {}
+        for fm in re.finditer(
+            r"\b([a-zA-Z][a-zA-Z0-9_-]*)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|\"([^\"]*)\"|(\d+))",
+            block,
+            re.S,
+        ):
+            key = fm.group(1).lower()
+            val = fm.group(2) if fm.group(2) is not None else (fm.group(3) if fm.group(3) is not None else (fm.group(4) or ""))
+            val = re.sub(r"\s+", " ", val.replace("{", "").replace("}", "")).strip()
+            fields[key] = val
+
+        title = fields.get("title", "")
+        authors = fields.get("author", "")
+        journal = fields.get("journal") or fields.get("booktitle") or ""
+        year = re.sub(r"[^\d]", "", fields.get("year", ""))[:4]
+        volume = fields.get("volume", "")
+        pages = fields.get("pages", "").replace("--", "-")
+        doi = clean_doi(fields.get("doi", ""))
+        if not title and not doi:
+            continue
+
+        fpage = pages.split("-")[0].split("\u2013")[0].strip() if pages else ""
+        raw_parts = [p for p in (authors, title, f"{journal} {year}".strip(), f"{volume}:{pages}".strip(":"), f"doi:{doi}" if doi else "") if p]
+        parsed.append({
+            "num": len(parsed) + 1,
+            "page": 0,
+            "raw": ". ".join(raw_parts),
+            "authors": authors,
+            "first_author": _extract_first_author_surname(authors),
+            "title": title,
+            "journal": journal,
+            "year": year,
+            "volume": volume,
+            "pages": pages,
+            "fpage": fpage,
+            "doi": doi,
+        })
+
+    return {
+        "doc_id": bib_path.stem,
+        "file_path": str(bib_path),
+        "file_type": "bib",
+        "title": bib_path.stem,
+        "ref_start_page": None,
+        "ref_count": len(parsed),
+        "missing_nums": [],
+        "refs": parsed,
+    }
+
+
+def extract_from_ris(ris_path: Path) -> dict[str, Any]:
+    """Parse standard RIS (.ris) bibliographic files."""
+    text = ris_path.read_text(encoding="utf-8", errors="replace")
+    records: list[dict[str, Any]] = []
+    cur: dict[str, Any] = {"authors": []}
+
+    def _flush() -> None:
+        title = cur.get("title", "")
+        doi = clean_doi(cur.get("doi", ""))
+        if not title and not doi:
+            return
+        authors_list = cur.get("authors", [])
+        authors = "; ".join(authors_list)
+        journal = cur.get("journal", "")
+        year = cur.get("year", "")
+        volume = cur.get("volume", "")
+        sp = cur.get("sp", "")
+        ep = cur.get("ep", "")
+        pages = f"{sp}-{ep}" if (sp and ep and sp != ep) else sp
+        raw_parts = [p for p in (authors, title, f"{journal} {year}".strip(), f"{volume}:{pages}".strip(":"), f"doi:{doi}" if doi else "") if p]
+        records.append({
+            "num": len(records) + 1,
+            "page": 0,
+            "raw": ". ".join(raw_parts),
+            "authors": authors,
+            "first_author": _extract_first_author_surname(authors),
+            "title": title,
+            "journal": journal,
+            "year": year,
+            "volume": volume,
+            "pages": pages,
+            "fpage": sp,
+            "doi": doi,
+        })
+
+    for line in text.splitlines():
+        m = re.match(r"^([A-Z0-9]{2})\s{1,2}-\s*(.*)$", line.strip())
+        if not m:
+            continue
+        tag, val = m.group(1), m.group(2).strip()
+        if tag == "ER":
+            _flush()
+            cur = {"authors": []}
+        elif tag in ("AU", "A1"):
+            cur["authors"].append(val)
+        elif tag in ("TI", "T1") and not cur.get("title"):
+            cur["title"] = val
+        elif tag in ("JO", "JF", "T2", "JA") and not cur.get("journal"):
+            cur["journal"] = val
+        elif tag in ("PY", "Y1") and not cur.get("year"):
+            ym = re.search(r"(19|20)\d{2}", val)
+            if ym:
+                cur["year"] = ym.group(0)
+        elif tag == "VL" and not cur.get("volume"):
+            cur["volume"] = val
+        elif tag == "SP" and not cur.get("sp"):
+            cur["sp"] = val
+        elif tag == "EP" and not cur.get("ep"):
+            cur["ep"] = val
+        elif tag == "DO" and not cur.get("doi"):
+            cur["doi"] = val
+    _flush()
+
+    return {
+        "doc_id": ris_path.stem,
+        "file_path": str(ris_path),
+        "file_type": "ris",
+        "title": ris_path.stem,
+        "ref_start_page": None,
+        "ref_count": len(records),
+        "missing_nums": [],
+        "refs": records,
+    }
+
+
 def extract_document(path: Path) -> dict[str, Any]:
     ext = path.suffix.lower()
     if ext == ".pdf":
@@ -537,6 +684,10 @@ def extract_document(path: Path) -> dict[str, Any]:
         return extract_from_docx(path)
     if ext in (".txt", ".md"):
         return extract_from_text(path)
+    if ext == ".bib":
+        return extract_from_bibtex(path)
+    if ext == ".ris":
+        return extract_from_ris(path)
     raise ValueError(f"Unsupported input format: {path}")
 
 

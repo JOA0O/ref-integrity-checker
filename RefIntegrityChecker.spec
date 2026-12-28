@@ -4,20 +4,26 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 docx_datas = collect_data_files("docx")
 openpyxl_datas = collect_data_files("openpyxl")
+webview_datas = collect_data_files("webview")
 
 extra_datas = []
 bundled_rw = Path("data/retraction_watch.csv.gz")
 if bundled_rw.exists():
     extra_datas.append((str(bundled_rw), "data"))
 
+frontend_dist = Path("frontend/dist")
+if frontend_dist.exists():
+    extra_datas.append((str(frontend_dist), "frontend/dist"))
+
 a = Analysis(
-    ["gui_app.py"],
+    ["desktop_app.py"],
     pathex=["."],
     binaries=[],
     datas=[
         *extra_datas,
         *docx_datas,
         *openpyxl_datas,
+        *webview_datas,
     ],
     hiddenimports=[
         "pymupdf",
@@ -26,12 +32,18 @@ a = Analysis(
         "lxml",
         "lxml._elementpath",
         "openpyxl",
+        "flask",
+        "werkzeug",
+        "jinja2",
+        "webview",
+        "clr",
         "tkinter",
         "tkinter.filedialog",
         "tkinter.messagebox",
         "tkinter.scrolledtext",
         "tkinter.ttk",
         *collect_submodules("refcheck"),
+        *collect_submodules("webview"),
     ],
     hookspath=[],
     hooksconfig={},
@@ -60,7 +72,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="RefIntegrityChecker-v1.1.0-win64",
+    name="RefIntegrityChecker-v2.0.0-win64",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

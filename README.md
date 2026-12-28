@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v1.1.0-1F4E3D?style=flat-square" alt="Release v1.1.0" /></a>
+  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.0-0F2942?style=flat-square" alt="Release v2.0.0" /></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
   <a href="docs/BENCHMARK.en.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
@@ -21,6 +21,14 @@
 **Ref Integrity Checker** is an automated bibliography auditing tool built for journal editors, peer reviewers, and academic authors. By cross-referencing **PubMed**, **Crossref**, **OpenAlex**, and the **Retraction Watch Database** in a unified four-stage pipeline, it screens manuscripts for **retracted papers**, **Expressions of Concern (EoC)**, **LLM-hallucinated / fabricated citations**, and **severe author/year metadata mismatches**—tracing in-text citation contexts back to the manuscript body and delivering color-coded Excel workbooks, structured Word reports, and JSON exports.
 
 > **中文简介**：面向学术期刊编辑、审稿人与科研作者的自动化参考文献完整性核查工具。联合检索 **PubMed · Crossref · OpenAlex · Retraction Watch** 四大权威数据库，一次性筛查 **已撤稿文献**、**关注声明 (EoC)**、**AI 编造/卷页劫持假文献** 与 **作者/年份严重错引**，支持 PDF（单/双栏）/ Word / TXT 批量核查、正文引用上下文回扫、桌面 GUI 与免安装 Windows EXE。完整中文说明请查看 **[README.zh-CN.md](README.zh-CN.md)**。
+
+---
+
+## Desktop UI Preview (Windows 11 Fluent Design)
+
+![Ref Integrity Checker Win11 Fluent UI](.stitch/designs/batch-check.png)
+
+> **v2.0.0 Modern Desktop App (`desktop_app.py` + React/TypeScript/Vite + pywebview)**: Frameless Windows 11 Fluent Design with translucent Mica sidebar, drag-and-drop **PDF / DOCX / BibTeX / RIS / TXT** import, inline DOI quick-lookup, 4 semantic KPI cards, sortable data table, docked **Evidence Inspector** drawer (Submitted vs. Authoritative metadata diff + in-text citation context), Light/Dark mode, and EN/ZH toggle — preserving 100% of existing CLI, batch resume, and Excel/Word/JSON deliverables. See [DESIGN.md](DESIGN.md) for the full design system.
 
 ---
 
@@ -93,8 +101,8 @@ Evaluated on **`RefIntegrity-Public-Bench-26`**, a fully public, reproducible 26
 ## Quick Start
 
 ### Option 1: Standalone Windows EXE (No Python Required)
-1. Download `RefIntegrityChecker-v1.1.0-win64.exe` from **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** (bundles a compressed CC0 Retraction Watch snapshot for instant offline lookup).
-2. Double-click to open the GUI, drag & drop a file/folder onto the EXE icon, or click **Update Retraction Watch** anytime to fetch the latest Crossref CSV.
+1. Download `RefIntegrityChecker-v2.0.0-win64.exe` from **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** (bundles the Fluent Win11 UI and a compressed CC0 Retraction Watch snapshot for instant offline lookup).
+2. Double-click to open the modern Fluent Desktop UI, drag & drop PDF / DOCX / BibTeX / RIS / TXT files or folders, or run `--cli` for headless automation.
 
 ### Option 2: Run from Python Source (Windows / macOS / Linux)
 ```bash
@@ -102,10 +110,14 @@ git clone https://github.com/JOA0O/ref-integrity-checker.git
 cd ref-integrity-checker
 pip install -r requirements.txt
 
-# Launch Desktop GUI
+# Build React UI (once) & launch Modern Win11 Fluent Desktop App
+cd frontend && npm install && npm run build && cd ..
+python desktop_app.py
+
+# Or launch classic lightweight Tkinter GUI (no Node.js needed)
 python gui_app.py
 
-# Audit a single paper via CLI
+# Audit a single paper via CLI (supports PDF, DOCX, BibTeX, RIS, TXT, MD)
 python check_refs.py "path/to/paper.pdf"
 
 # Batch audit a folder with checkpoint resume

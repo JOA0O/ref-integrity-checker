@@ -1,0 +1,30 @@
+{
+  "projectId": "15647269826421712535",
+  "projectName": "projects/15647269826421712535",
+  "title": "Ref Integrity Checker - Win11 Fluent Desktop",
+  "deviceType": "DESKTOP",
+  "lastSyncTime": "2026-12-28T07:15:00Z",
+  "designSystem": {
+    "assetId": "assets/12246616679167271729",
+    "displayName": "Scholarly Fluent Win11 (Ref Integrity Checker)",
+    "colorMode": "LIGHT",
+    "customColor": "#0F2942",
+    "fonts": {
+      "headline": "Inter",
+      "body": "Inter",
+      "mono": "JetBrains Mono"
+    },
+    "roundness": "ROUND_EIGHT"
+  },
+  "screens": {
+    "batch-check": {
+      "screenId": "5acda9fd7aee4a7ba2bd76391d17aa9f",
+      "sourceScreen": "projects/15647269826421712535/screens/5acda9fd7aee4a7ba2bd76391d17aa9f",
+      "label": "Ref Integrity Checker — Batch Check Workspace",
+      "width": 2560,
+      "height": 2048,
+      "htmlPath": ".stitch/designs/batch-check.html",
+      "screenshotPath": ".stitch/designs/batch-check.png"
+    }
+  }
+}
