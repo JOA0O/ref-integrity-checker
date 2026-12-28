@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" width="1120" height="660" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <!-- Canvas Background -->
+  <rect width="1120" height="660" rx="14" fill="#F4F7F5"/>
+
+  <!-- Top Header Banner -->
+  <rect x="20" y="18" width="1080" height="66" rx="10" fill="#1F4E3D"/>
+  <text x="44" y="47" fill="#FFFFFF" font-size="19.5" font-weight="700">Ref Integrity Checker — Four-Database Academic Reference Verification Pipeline</text>
+  <text x="44" y="69" fill="#D2E8DF" font-size="12.2">Joint Screening via PubMed · Crossref · OpenAlex · Retraction Watch (CC0) | v1.1.0</text>
+  <rect x="910" y="34" width="170" height="32" rx="16" fill="#2A6650" stroke="#8AC5B0" stroke-width="1"/>
+  <text x="995" y="54" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">GUI · CLI · Windows EXE</text>
+
+  <!-- Layer 1: Input & Extraction -->
+  <g>
+    <rect x="20" y="102" width="230" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="20" y="102" width="230" height="28" rx="10" fill="#1F4E3D"/>
+    <rect x="20" y="120" width="230" height="10" fill="#1F4E3D"/>
+    <text x="34" y="120" fill="#FFFFFF" font-size="12" font-weight="700">1. Multi-Format Inputs</text>
+    <text x="34" y="150" fill="#1E293B" font-size="11.5" font-weight="600">• PDF (1-col &amp; 2-col layouts)</text>
+    <text x="34" y="171" fill="#1E293B" font-size="11.5" font-weight="600">• Word (.docx) manuscripts</text>
+    <text x="34" y="192" fill="#1E293B" font-size="11.5" font-weight="600">• Plain text (.txt / .md) lists</text>
+    <text x="34" y="213" fill="#64748B" font-size="10.5">Single file / folder / drag &amp; drop</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="250" y1="163" x2="280" y2="163" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="289,163 278,157 278,169" fill="#2A624D"/>
+
+  <g>
+    <rect x="290" y="102" width="380" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="290" y="102" width="380" height="28" rx="10" fill="#1F4E3D"/>
+    <rect x="290" y="120" width="380" height="10" fill="#1F4E3D"/>
+    <text x="304" y="120" fill="#FFFFFF" font-size="12" font-weight="700">2. Layout Parsing &amp; Field Extraction (extractor.py)</text>
+    <text x="304" y="149" fill="#1E293B" font-size="11">• Auto 2-col reading order; strips headers, line numbers, Author Query</text>
+    <text x="304" y="170" fill="#1E293B" font-size="11">• Supports Vancouver / Oxford / APA numbering (1., [1], (1), unnumbered)</text>
+    <text x="304" y="191" fill="#1E293B" font-size="11">• Parses first author, title, journal, year, volume, first page, and DOI</text>
+    <text x="304" y="212" fill="#475569" font-size="10.5">• Detects missing ref numbers + NFKD diacritic normalization (utils.py)</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="670" y1="163" x2="700" y2="163" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="709,163 698,157 698,169" fill="#2A624D"/>
+
+  <g>
+    <rect x="710" y="102" width="390" height="122" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <rect x="710" y="102" width="390" height="28" rx="10" fill="#2A624D"/>
+    <rect x="710" y="120" width="390" height="10" fill="#2A624D"/>
+    <text x="724" y="120" fill="#FFFFFF" font-size="12" font-weight="700">3. In-Text Citation Context Tracer (Flagged Refs)</text>
+    <text x="724" y="149" fill="#1E293B" font-size="11">• Scans manuscript body for [12], [10-14], [11, 13–15] citation markers</text>
+    <text x="724" y="170" fill="#1E293B" font-size="11">• Captures page number + ±140-char sentence snippet for impact review</text>
+    <text x="724" y="191" fill="#1E293B" font-size="11">• Supports --skip-context for standalone lists &amp; --resume checkpointing</text>
+    <text x="724" y="212" fill="#475569" font-size="10.5">• Thread-safe HttpClient: proxy / direct / retry / REFCHECK_MAILTO</text>
+  </g>
+
+  <!-- Vertical arrow Layer 1 -> Layer 2 -->
+  <line x1="480" y1="224" x2="480" y2="244" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="480,252 474,241 486,241" fill="#2A624D"/>
+
+  <!-- Layer 2: Four-Stage Four-Database Verification Pipeline -->
+  <rect x="20" y="254" width="1080" height="214" rx="12" fill="#EAF2EE" stroke="#B7CFC4" stroke-width="1.5"/>
+  <text x="38" y="278" fill="#183D30" font-size="13" font-weight="700">4. Progressive Four-Database Verification Pipeline (pipeline.py)</text>
+  <text x="458" y="278" fill="#4A6B5D" font-size="11">Fast batch routing → Concurrent lookup → Batch retraction scan &amp; deep check → Local RW cross-check</text>
+
+  <!-- Stage 1: PubMed -->
+  <g>
+    <rect x="36" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="36" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="36" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="48" y="310" fill="#FFFFFF" font-size="11.5" font-weight="700">Stage 1 · PubMed (NCBI)</text>
+    <text x="48" y="337" fill="#0F172A" font-size="11" font-weight="600">db_pubmed.py</text>
+    <text x="48" y="356" fill="#334155" font-size="10.5">• Pass 1: ecitmatch batch (with author)</text>
+    <text x="48" y="373" fill="#334155" font-size="10.5">• Pass 2: authorless retry to catch</text>
+    <text x="56" y="389" fill="#B91C1C" font-size="10.5" font-weight="600">Volume/Page Hijacking (LLM fakes)</text>
+    <text x="48" y="407" fill="#334155" font-size="10.5">• efetch XML official retraction tags:</text>
+    <text x="56" y="423" fill="#475569" font-size="10">Retracted / EoC / CommentsCorrections</text>
+    <text x="48" y="443" fill="#1F4E3D" font-size="10" font-weight="600">→ Verified hits skip to Stage 3</text>
+  </g>
+
+  <!-- Arrow S1 -> S2 -->
+  <line x1="278" y1="372" x2="296" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="304,372 294,366 294,378" fill="#2A624D"/>
+
+  <!-- Stage 2: Crossref -->
+  <g>
+    <rect x="304" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="304" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="304" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="316" y="310" fill="#FFFFFF" font-size="11.5" font-weight="700">Stage 2 · Crossref REST API</text>
+    <text x="316" y="337" fill="#0F172A" font-size="11" font-weight="600">db_crossref.py (ThreadPool)</text>
+    <text x="316" y="356" fill="#334155" font-size="10.5">• 1. Direct DOI lookup /works/{doi}</text>
+    <text x="316" y="373" fill="#334155" font-size="10.5">• 2. Fallback query.bibliographic</text>
+    <text x="316" y="390" fill="#334155" font-size="10.5">• Full-discipline STEM/CS/conf coverage</text>
+    <text x="316" y="407" fill="#334155" font-size="10.5">• Extracts retraction signals:</text>
+    <text x="324" y="423" fill="#475569" font-size="10">update-to, relation, title markers</text>
+    <text x="316" y="443" fill="#1F4E3D" font-size="10" font-weight="600">→ JSON cache for --resume recovery</text>
+  </g>
+
+  <!-- Arrow S2 -> S3 -->
+  <line x1="546" y1="372" x2="564" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="572,372 562,366 562,378" fill="#2A624D"/>
+
+  <!-- Stage 3: OpenAlex + Deep Check -->
+  <g>
+    <rect x="572" y="292" width="242" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="572" y="292" width="242" height="28" rx="9" fill="#235B46"/>
+    <rect x="572" y="310" width="242" height="10" fill="#235B46"/>
+    <text x="584" y="310" fill="#FFFFFF" font-size="11.5" font-weight="700">Stage 3 · OpenAlex + Deep Check</text>
+    <text x="584" y="337" fill="#0F172A" font-size="11" font-weight="600">db_openalex.py</text>
+    <text x="584" y="356" fill="#334155" font-size="10.5">• Batch is_retracted scan (40 DOI/req)</text>
+    <text x="584" y="373" fill="#334155" font-size="10.5">• Dual deep check on unresolved refs:</text>
+    <text x="592" y="390" fill="#334155" font-size="10.5">- Crossref query.title exact search</text>
+    <text x="592" y="407" fill="#334155" font-size="10.5">- OpenAlex /works?search= fallback</text>
+    <text x="584" y="424" fill="#475569" font-size="10">• Auto-scans newly discovered DOIs</text>
+    <text x="584" y="443" fill="#1F4E3D" font-size="10" font-weight="600">→ Cuts false positives &amp; misses</text>
+  </g>
+
+  <!-- Arrow S3 -> S4 -->
+  <line x1="814" y1="372" x2="832" y2="372" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="840,372 830,366 830,378" fill="#2A624D"/>
+
+  <!-- Stage 4: Retraction Watch + Verdict -->
+  <g>
+    <rect x="840" y="292" width="244" height="160" rx="9" fill="#FFFFFF" stroke="#8FB8A7" stroke-width="1.3"/>
+    <rect x="840" y="292" width="244" height="28" rx="9" fill="#183D30"/>
+    <rect x="840" y="310" width="244" height="10" fill="#183D30"/>
+    <text x="852" y="310" fill="#FFFFFF" font-size="11.5" font-weight="700">Stage 4 · Retraction Watch Verdict</text>
+    <text x="852" y="337" fill="#0F172A" font-size="11" font-weight="600">db_retraction_watch.py (CC0)</text>
+    <text x="852" y="356" fill="#334155" font-size="10.5">• Triple in-memory index (74k+ rows):</text>
+    <text x="860" y="372" fill="#334155" font-size="10.2">DOI · NormTitle · Alnum (split-safe)</text>
+    <text x="852" y="390" fill="#334155" font-size="10.5">• Token F1 + char_sim disambiguation</text>
+    <text x="852" y="407" fill="#334155" font-size="10.5">• Excludes pure Correction / Erratum</text>
+    <text x="852" y="424" fill="#475569" font-size="10">• Outputs retraction date, reason, DOI</text>
+    <text x="852" y="443" fill="#1F4E3D" font-size="10" font-weight="600">→ Unified 5-level risk classification</text>
+  </g>
+
+  <!-- Vertical arrow Layer 2 -> Layer 3 -->
+  <line x1="560" y1="468" x2="560" y2="488" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="560,496 554,485 566,485" fill="#2A624D"/>
+
+  <!-- Layer 3 Left: 5-Level Verdict System -->
+  <g>
+    <rect x="20" y="498" width="600" height="142" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <text x="36" y="522" fill="#183D30" font-size="13" font-weight="700">5. Five-Level Risk Classification</text>
+
+    <!-- Badge 1 -->
+    <rect x="36" y="534" width="108" height="90" rx="7" fill="#FFC7CE" stroke="#E599A3" stroke-width="1"/>
+    <text x="90" y="556" text-anchor="middle" fill="#9C0006" font-size="11" font-weight="700">RETRACTED</text>
+    <text x="90" y="572" text-anchor="middle" fill="#9C0006" font-size="9.2" font-weight="600">High Risk</text>
+    <text x="90" y="592" text-anchor="middle" fill="#7A0005" font-size="9.2">Retracted in any DB</text>
+    <text x="90" y="608" text-anchor="middle" fill="#7A0005" font-size="9.2">Must remove/replace</text>
+
+    <!-- Badge 2 -->
+    <rect x="152" y="534" width="108" height="90" rx="7" fill="#FFE699" stroke="#DFC066" stroke-width="1"/>
+    <text x="206" y="556" text-anchor="middle" fill="#806000" font-size="11" font-weight="700">EoC</text>
+    <text x="206" y="572" text-anchor="middle" fill="#806000" font-size="9.2" font-weight="600">Medium Risk</text>
+    <text x="206" y="592" text-anchor="middle" fill="#6E5200" font-size="9.2">Expression of</text>
+    <text x="206" y="608" text-anchor="middle" fill="#6E5200" font-size="9.2">Concern flagged</text>
+
+    <!-- Badge 3 -->
+    <rect x="268" y="534" width="112" height="90" rx="7" fill="#F4CCCC" stroke="#D99B9B" stroke-width="1"/>
+    <text x="324" y="556" text-anchor="middle" fill="#990000" font-size="10.8" font-weight="700">FABRICATED</text>
+    <text x="324" y="572" text-anchor="middle" fill="#990000" font-size="9.2" font-weight="600">High Risk</text>
+    <text x="324" y="592" text-anchor="middle" fill="#780000" font-size="9.2">No 4-DB match or</text>
+    <text x="324" y="608" text-anchor="middle" fill="#780000" font-size="9.2">Vol/Page hijacked</text>
+
+    <!-- Badge 4 -->
+    <rect x="388" y="534" width="108" height="90" rx="7" fill="#FFF2CC" stroke="#E0CF9B" stroke-width="1"/>
+    <text x="442" y="556" text-anchor="middle" fill="#7F6000" font-size="10.8" font-weight="700">MISMATCH</text>
+    <text x="442" y="572" text-anchor="middle" fill="#7F6000" font-size="9.2" font-weight="600">Medium Risk</text>
+    <text x="442" y="592" text-anchor="middle" fill="#6B5000" font-size="9.2">Author or year</text>
+    <text x="442" y="608" text-anchor="middle" fill="#6B5000" font-size="9.2">metadata conflict</text>
+
+    <!-- Badge 5 -->
+    <rect x="504" y="534" width="100" height="90" rx="7" fill="#E2EFDA" stroke="#B6D1A7" stroke-width="1"/>
+    <text x="554" y="556" text-anchor="middle" fill="#375623" font-size="11" font-weight="700">VERIFIED</text>
+    <text x="554" y="572" text-anchor="middle" fill="#375623" font-size="9.2" font-weight="600">Clear</text>
+    <text x="554" y="592" text-anchor="middle" fill="#2A441B" font-size="9.2">Authentic &amp; no</text>
+    <text x="554" y="608" text-anchor="middle" fill="#2A441B" font-size="9.2">retraction signal</text>
+  </g>
+
+  <!-- Arrow Layer 3 Left -> Right -->
+  <line x1="620" y1="569" x2="640" y2="569" stroke="#2A624D" stroke-width="2.2"/>
+  <polygon points="649,569 638,563 638,575" fill="#2A624D"/>
+
+  <!-- Layer 3 Right: Deliverables -->
+  <g>
+    <rect x="650" y="498" width="450" height="142" rx="10" fill="#FFFFFF" stroke="#C0D3CA" stroke-width="1.3"/>
+    <text x="666" y="522" fill="#183D30" font-size="13" font-weight="700">6. Audit Deliverables (reporter.py &amp; gui_app.py)</text>
+
+    <rect x="666" y="534" width="134" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="733" y="556" text-anchor="middle" fill="#1F4E3D" font-size="11.5" font-weight="700">Excel Workbook</text>
+    <text x="733" y="573" text-anchor="middle" fill="#475569" font-size="9.8">.xlsx (4 Sheets)</text>
+    <text x="733" y="592" text-anchor="middle" fill="#334155" font-size="9.2">Summary / Retracted</text>
+    <text x="733" y="608" text-anchor="middle" fill="#334155" font-size="9.2">Suspicious / All Refs</text>
+
+    <rect x="810" y="534" width="134" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="877" y="556" text-anchor="middle" fill="#1F4E3D" font-size="11.5" font-weight="700">Word Report</text>
+    <text x="877" y="573" text-anchor="middle" fill="#475569" font-size="9.8">.docx Editorial Brief</text>
+    <text x="877" y="592" text-anchor="middle" fill="#334155" font-size="9.2">Risk summary &amp; causes</text>
+    <text x="877" y="608" text-anchor="middle" fill="#334155" font-size="9.2">In-text citation quotes</text>
+
+    <rect x="954" y="534" width="130" height="90" rx="7" fill="#F0F7F4" stroke="#B7D2C6" stroke-width="1"/>
+    <text x="1019" y="556" text-anchor="middle" fill="#1F4E3D" font-size="11.5" font-weight="700">JSON &amp; GUI</text>
+    <text x="1019" y="573" text-anchor="middle" fill="#475569" font-size="9.8">.json + Tkinter App</text>
+    <text x="1019" y="592" text-anchor="middle" fill="#334155" font-size="9.2">Machine-readable log</text>
+    <text x="1019" y="608" text-anchor="middle" fill="#334155" font-size="9.2">Live KPIs &amp; drag-drop</text>
+  </g>
+</svg>

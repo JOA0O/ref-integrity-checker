@@ -1,5 +1,7 @@
 # 技术架构与核心算法说明 (Architecture)
 
+> [English](ARCHITECTURE.en.md) | **简体中文**
+
 ![Ref Integrity Checker Architecture](./architecture.svg)
 
 ## 1. 模块分层与职责

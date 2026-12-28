@@ -1,5 +1,7 @@
 # 使用指南 (Usage Guide)
 
+> [English](USAGE.en.md) | **简体中文**
+
 本文档覆盖 **Windows 独立 EXE 图形界面**、**Python 源码命令行 (CLI)**、**输出报告解读**、**网络与礼貌池配置** 以及 **自行打包 EXE** 的完整流程。
 
 ---

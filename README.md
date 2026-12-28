@@ -1,159 +1,163 @@
-# 参考文献撤稿与真实性四库联合核查工具 (Ref Integrity Checker)
+<h1 align="center">Ref Integrity Checker</h1>
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-1F4E3D.svg)](https://github.com/JOA0O/ref-integrity-checker/releases)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
-[![Benchmark](https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32.svg)](docs/BENCHMARK.md)
-[![License](https://img.shields.io/badge/license-MITNC--1.1-475569.svg)](LICENSE)
+<p align="center">
+  <strong>Four-Database Academic Reference Integrity &amp; Retraction Checker</strong><br/>
+  <sub>参考文献撤稿与真实性四库联合核查工具 · PubMed · Crossref · OpenAlex · Retraction Watch</sub>
+</p>
 
-面向学术期刊编辑、审稿人与科研作者的自动化参考文献完整性核查工具。联合检索 **PubMed · Crossref · OpenAlex · Retraction Watch** 四大权威数据库，一次性筛查稿件中的 **已撤稿文献**、**关注声明 (Expression of Concern)**、**AI 编造/拼凑虚假文献** 以及 **作者/年份严重错引**，自动回扫正文引用上下文并交付彩色 Excel 明细表与结构化 Word 审阅报告。
+<p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v1.1.0-1F4E3D?style=flat-square" alt="Release v1.1.0" /></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
+  <a href="docs/BENCHMARK.en.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
+</p>
 
 ---
 
-## 系统架构
+**Ref Integrity Checker** is an automated bibliography auditing tool built for journal editors, peer reviewers, and academic authors. By cross-referencing **PubMed**, **Crossref**, **OpenAlex**, and the **Retraction Watch Database** in a unified four-stage pipeline, it screens manuscripts for **retracted papers**, **Expressions of Concern (EoC)**, **LLM-hallucinated / fabricated citations**, and **severe author/year metadata mismatches**—tracing in-text citation contexts back to the manuscript body and delivering color-coded Excel workbooks, structured Word reports, and JSON exports.
 
-![Ref Integrity Checker Architecture](docs/architecture.svg)
+> **中文简介**：面向学术期刊编辑、审稿人与科研作者的自动化参考文献完整性核查工具。联合检索 **PubMed · Crossref · OpenAlex · Retraction Watch** 四大权威数据库，一次性筛查 **已撤稿文献**、**关注声明 (EoC)**、**AI 编造/卷页劫持假文献** 与 **作者/年份严重错引**，支持 PDF（单/双栏）/ Word / TXT 批量核查、正文引用上下文回扫、桌面 GUI 与免安装 Windows EXE。完整中文说明请查看 **[README.zh-CN.md](README.zh-CN.md)**。
+
+---
+
+## System Architecture
+
+![Ref Integrity Checker Architecture](docs/architecture.en.svg)
 
 <details>
-<summary>查看 GitHub 原生 Mermaid 四库核查流水线图</summary>
+<summary>View GitHub-native Mermaid Four-Database Pipeline</summary>
 
 ```mermaid
 flowchart LR
-    A["多格式输入<br/>PDF(单/双栏) · DOCX · TXT/MD"] --> B["版式还原与字段解析<br/>extractor.py"]
-    B --> C["Stage 1: PubMed<br/>双轮 ecitmatch + efetch<br/>抓卷页劫持假文献"]
-    C -->|"高置信确认"| E["Stage 3: OpenAlex<br/>40 DOI/批 扫 is_retracted<br/>+ 未解条目双库深度复核"]
-    C -->|"未命中/非生医/冲突"| D["Stage 2: Crossref<br/>DOI 直查 + bibliographic<br/>并发线程池 + 断点缓存"]
+    A["Multi-Format Inputs<br/>PDF (1/2-col) · DOCX · TXT/MD"] --> B["Layout & Field Parser<br/>extractor.py"]
+    B --> C["Stage 1: PubMed<br/>Two-pass ecitmatch + efetch<br/>Catches Vol/Page Hijacking"]
+    C -->|"High-confidence match"| E["Stage 3: OpenAlex<br/>Batch is_retracted (40 DOI/req)<br/>+ Dual Deep Check"]
+    C -->|"Unmatched / Non-biomed / Conflict"| D["Stage 2: Crossref<br/>DOI lookup + bibliographic<br/>ThreadPool + resume cache"]
     D --> E
-    E --> F["Stage 4: Retraction Watch<br/>7.4 万条三重内存索引<br/>DOI · NormTitle · Alnum"]
-    F --> G["五级风险判定 + 正文引文回扫"]
-    G --> H["4-Sheet Excel · Word 报告 · JSON · GUI"]
+    E --> F["Stage 4: Retraction Watch<br/>74k+ Triple In-Memory Index<br/>DOI · NormTitle · Alnum"]
+    F --> G["5-Level Risk Verdict +<br/>In-Text Context Tracing"]
+    G --> H["4-Sheet Excel · Word Report · JSON · GUI"]
 ```
 
 </details>
 
-> 深入阅读五级判定决策树与防误报算法原理，请参阅 **[技术架构文档 (docs/ARCHITECTURE.md)](docs/ARCHITECTURE.md)**。
+> For the 5-level decision tree and anti-false-positive algorithm details, see **[Architecture Guide (docs/ARCHITECTURE.en.md)](docs/ARCHITECTURE.en.md)** ([中文版](docs/ARCHITECTURE.md)).
 
 ---
 
-## 核心特性
+## Key Features
 
-1. **四库互补，覆盖全学科无盲区**
+### 1. Complementary Four-Database Coverage
 
-   | 数据库 | 查询机制 | 核心作用 |
-   |---|---|---|
-   | **PubMed** (NCBI E-utilities) | 双轮 `ecitmatch`（含作者 + 无作者）+ `efetch` XML | 极速定位生物医学文献；解析官方 `Retracted Publication` / `Expression of Concern` 标签；**无作者二轮检索专抓「借用真文章卷期页码」的 AI 拼凑假文献** |
-   | **Crossref** (REST API) | DOI 直查 + `query.bibliographic` + 深度 `query.title` | 覆盖理工、计算机、社科与国际会议全学科 DOI 文献；提取 `update-to`、`relation` 与标题前缀撤稿信号 |
-   | **OpenAlex** (REST API) | 批量 DOI 过滤（40 DOI/批）+ 标题检索兜底 | 极速扫描全量 DOI 的 `is_retracted` 布尔标志，并对 PubMed/Crossref 漏检条目兜底复核 |
-   | **Retraction Watch** (Crossref CC0 CSV) | 本地三重内存索引（`DOI` + `NormTitle` + `Alnum`） | 7.4 万+ 条撤稿全库本地毫秒级比对，提供撤稿日期、性质、原因与撤稿声明 DOI；即使无 DOI 或 PDF 断词也能精准命中 |
+| Database | Query Strategy | Primary Role |
+|---|---|---|
+| **PubMed** (NCBI E-utilities) | Two-pass `ecitmatch` (with author + authorless) + `efetch` XML | Ultra-fast biomedical resolution; parses official `Retracted Publication` & `Expression of Concern` tags; **authorless Pass 2 catches LLM-fabricated citations that hijack real journal volume/page numbers** |
+| **Crossref** (REST API) | Direct `/works/{doi}` + `query.bibliographic` + deep `query.title` | Full-discipline STEM, CS, conference & humanities DOI coverage; parses `update-to`, `relation`, and title retraction prefixes |
+| **OpenAlex** (REST API) | Batch DOI filter (40 DOIs/request) + title search fallback | High-throughput `is_retracted` scanning across all DOIs plus fallback verification for Crossref misses |
+| **Retraction Watch** (Crossref CC0 CSV) | Local triple index (`DOI` + `NormTitle` + `Alnum`) | Millisecond local lookup across 74,000+ records with retraction date, nature, reasons & notice DOI; matches even without DOIs or with broken PDF words |
 
-2. **真实审稿防误报 / 防漏报设计**
-   - **双栏/单栏 PDF 智能还原**：自动识别页面栏数，过滤页眉页脚、边栏行号、Author Query Form 与通用 Open Access 版权声明，自动检测参考文献缺号。
-   - **`char_sim` 二次消歧 + NFKD 变音归一化**：免疫 PDF 换行断词空格（如 `CRIS PR-Cas9`）及欧洲姓氏重音符（如 `Schön`）导致的误报；兼容极短标题经典文献（如 *Deep learning*）。
-   - **纯勘误隔离**：自动区分真正撤稿/关注声明与常规 `Correction` / `Corrigendum` / `Erratum`，杜绝勘误误报。
-   - **正文引文上下文自动回扫**：对每一条标红/标黄的问题文献，自动回扫原稿正文，定位页码与 `[12]` / `[10-14]` / `[11, 13]` 引用原句。
+### 2. Battle-Tested Anti-False-Positive & Anti-Miss Design
+- **Smart 1-Column / 2-Column PDF Parsing**: Automatically detects column layout, reconstructs reading order, filters headers/footers, margin line numbers, Author Query Forms, and generic Open Access banners, and flags missing reference numbers.
+- **`char_sim` Disambiguation + NFKD Diacritic Normalization**: Eliminates false alarms from PDF line-break word splits (e.g., `CRIS PR-Cas9`), European diacritics (e.g., `Schön`), and ultra-short classic titles (e.g., *Deep learning*).
+- **Pure Correction Filtering**: Cleanly separates genuine retractions & EoCs from routine `Correction` / `Corrigendum` / `Erratum` notices.
+- **In-Text Citation Context Tracing**: Automatically scans the manuscript body for every flagged reference, locating page numbers and exact citing sentences for `[12]`, `[10-14]`, and `[11, 13]` markers.
 
-3. **五级清晰风险判定与多模态交付**
-   - 五级判定：`RETRACTED`（已撤稿） · `EXPRESSION_OF_CONCERN`（关注声明） · `SUSPICIOUS_FABRICATED`（高危疑似虚假） · `SUSPICIOUS_MISMATCH`（元数据不符/错引） · `VERIFIED`（真实有效）
-   - 自动输出：**4-Sheet 彩色 Excel 明细表 (`.xlsx`)** + **中文结构化 Word 审阅报告 (`.docx`)** + **全字段 JSON (`.json`)**
-   - 同时提供 **桌面图形界面 GUI**、**Windows 免安装单文件 EXE** 与 **自动化命令行 CLI**（支持 `--resume` 断点续传）
+### 3. Clear Five-Level Verdicts & Multi-Format Deliverables
+- **Five Verdicts**: `RETRACTED` · `EXPRESSION_OF_CONCERN` · `SUSPICIOUS_FABRICATED` · `SUSPICIOUS_MISMATCH` · `VERIFIED`
+- **Deliverables**: **4-Sheet Color-Coded Excel Workbook (`.xlsx`)** + **Structured Word Audit Report (`.docx`)** + **Full JSON (`.json`)**
+- **Interfaces**: **Tkinter Desktop GUI**, **Standalone Windows EXE** (zero Python install), and **CLI** with `--resume` checkpointing.
 
 ---
 
-## 评测基准实测 (Benchmark)
+## Benchmark Results
 
-我们在完全公开、可一键复现的 26 条基准集 **`RefIntegrity-Public-Bench-26`**（覆盖 5 类判定、Vancouver/APA 格式、短标题、PDF 断词噪声、非 PubMed IEEE 撤稿、纯 EoC、AI 卷页劫持假文献及作者/年份错引）上完成了端到端实测：
+Evaluated on **`RefIntegrity-Public-Bench-26`**, a fully public, reproducible 26-reference benchmark covering all 5 verdict classes, Vancouver/APA styles, short titles, PDF split-word noise, non-PubMed IEEE retractions, pure EoCs, LLM volume/page hijacking fakes, and author/year mismatches:
 
-| 指标 | 实测表现 |
+| Metric | Measured Result |
 |---|---|
-| **离线核心单元测试** (`tests/test_core.py`) | **12 / 12 通过** (`0.007 s`) |
-| **五分类精确准确率 (Exact Accuracy)** | **26 / 26 (100.0%)** |
-| **问题文献检出 Precision / Recall / 误报率 (FPR)** | **100.0% / 100.0% / 0.0%** |
-| **高危风险综合召回率（撤稿 + EoC + 疑似虚假）** | **100.0%** (13 / 13) |
-| **AI 卷页劫持假文献 (`vp_conflict`) 抓获率** | **2 / 2 (100.0%)** |
-| **撤稿 / EoC 四库互补覆盖率** | PubMed `8/9` · OpenAlex `6/9` · Crossref 分流补全 `1/9` · Retraction Watch `9/9` → **四库联合 `9/9 (100%)`** |
+| **Offline Unit Tests** (`tests/test_core.py`) | **12 / 12 passed** (`0.007 s`) |
+| **5-Class Exact Accuracy** | **26 / 26 (100.0%)** |
+| **Issue Detection Precision / Recall / FPR** | **100.0% / 100.0% / 0.0%** |
+| **High-Risk Recall** (`RETRACTED` + `EoC` + `FABRICATED`) | **100.0%** (13 / 13) |
+| **Volume/Page Hijacking (`vp_conflict`) Caught** | **2 / 2 (100.0%)** |
+| **Retraction / EoC Cross-DB Coverage** | PubMed `8/9` · OpenAlex `6/9` · Crossref routed `1/9` · Retraction Watch `9/9` → **4-DB Joint `9/9 (100%)`** |
 
-> 查看完整混淆矩阵、四库逐条命中对比、耗时剖析与复现命令，请参阅 **[评测基准报告 (docs/BENCHMARK.md)](docs/BENCHMARK.md)**。
+> Full confusion matrix, per-database hit breakdown, stage latencies, and one-command reproduction: **[Benchmark Report (docs/BENCHMARK.en.md)](docs/BENCHMARK.en.md)** ([中文版](docs/BENCHMARK.md)).
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 方式一：Windows 独立 EXE（免装 Python，推荐）
-1. 前往 **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** 下载 `RefIntegrityChecker-v1.1.0-win64.exe`（已内置离线 Retraction Watch 撤稿库）。
-2. 双击启动图形界面选择文件/文件夹，或直接将待查论文拖拽到 EXE 图标上即可核查。
-3. 点击界面「↻ 在线更新撤稿库」可随时同步 Crossref 官方最新撤稿数据。
+### Option 1: Standalone Windows EXE (No Python Required)
+1. Download `RefIntegrityChecker-v1.1.0-win64.exe` from **[GitHub Releases](https://github.com/JOA0O/ref-integrity-checker/releases)** (bundles a compressed CC0 Retraction Watch snapshot for instant offline lookup).
+2. Double-click to open the GUI, drag & drop a file/folder onto the EXE icon, or click **Update Retraction Watch** anytime to fetch the latest Crossref CSV.
 
-### 方式二：Python 源码运行（Windows / macOS / Linux）
+### Option 2: Run from Python Source (Windows / macOS / Linux)
 ```bash
 git clone https://github.com/JOA0O/ref-integrity-checker.git
 cd ref-integrity-checker
 pip install -r requirements.txt
 
-# 启动图形界面
+# Launch Desktop GUI
 python gui_app.py
 
-# 命令行核查单篇论文
+# Audit a single paper via CLI
 python check_refs.py "path/to/paper.pdf"
 
-# 批量核查整个文件夹（开启断点续传）
+# Batch audit a folder with checkpoint resume
 python check_refs.py "path/to/manuscripts" -o "./audit_out" --resume
 
-# 如需通过代理联网（默认跟随系统网络设置）
+# Optional proxy & polite pool email
+export REFCHECK_MAILTO="your_email@example.org"
 python check_refs.py "paper.pdf" --proxy http://127.0.0.1:7890
 
-# 强制更新最新 Retraction Watch 撤稿库
+# Force-update the Retraction Watch database
 python check_refs.py "paper.pdf" --update-rw
 ```
 
-> 完整参数说明、环境变量 `REFCHECK_MAILTO` 礼貌池配置、输出表格解读与自行打包 EXE 教程，请参阅 **[详细使用指南 (docs/USAGE.md)](docs/USAGE.md)**。
+> Full CLI flag reference, polite pool configuration, report schema, and PyInstaller build steps: **[Usage Guide (docs/USAGE.en.md)](docs/USAGE.en.md)** ([中文版](docs/USAGE.md)).
 
 ---
 
-## 项目结构
+## Project Structure
 
 ```text
 ref-integrity-checker/
-├── check_refs.py                 # CLI 命令行入口
-├── gui_app.py                    # Tkinter 桌面图形界面入口（支持拖拽与 --cli）
-├── RefIntegrityChecker.spec      # PyInstaller 单文件 EXE 打包配置
-├── build_exe.bat                 # Windows 一键打包脚本
-├── run_check.bat                 # Windows 拖拽快速核查脚本
-├── requirements.txt              # Python 依赖清单（仅 3 个包）
-├── refcheck/                     # 核心核查引擎包
-│   ├── __init__.py               # 版本定义 (v1.1.0)
-│   ├── extractor.py              # PDF(单/双栏)/DOCX/TXT 解析与正文引文回扫
-│   ├── db_pubmed.py              # PubMed 双轮 ecitmatch + efetch XML
-│   ├── db_crossref.py            # Crossref DOI / bibliographic / title 检索
-│   ├── db_openalex.py            # OpenAlex 批量 DOI 扫描 + 标题检索兜底
-│   ├── db_retraction_watch.py    # Retraction Watch CSV/GZ 自动更新与三重索引
-│   ├── pipeline.py               # 四库联合流水线编排与五级风险判定
-│   ├── reporter.py               # 4-Sheet 彩色 Excel 与结构化 Word 报告生成
-│   └── utils.py                  # NFKD 归一化、相似度计算、线程安全 HttpClient
-├── tests/
-│   └── test_core.py              # 12 项离线单元测试
-├── benchmarks/
-│   ├── benchmark_refs.txt        # 26 条公开脱敏基准参考文献
-│   ├── ground_truth.json         # 真值标注与测试意图
-│   ├── run_benchmark.py          # 一键端到端基准测试脚本
-│   └── benchmark_results.json    # 实测结构化结果快照
-└── docs/
-    ├── architecture.svg          # 高清矢量系统架构图
-    ├── ARCHITECTURE.md           # 技术架构与核心算法详解
-    ├── BENCHMARK.md              # 评测基准报告
-    └── USAGE.md                  # 完整使用与打包指南
+├── check_refs.py                 # CLI entry point
+├── gui_app.py                    # Tkinter desktop GUI (supports drag-and-drop & --cli)
+├── RefIntegrityChecker.spec      # PyInstaller single-file Windows EXE spec
+├── build_exe.bat / run_check.bat # Windows build & drag-and-drop helper scripts
+├── requirements.txt              # Only 3 runtime packages (pymupdf, python-docx, openpyxl)
+├── refcheck/                     # Core 4-DB verification package
+│   ├── extractor.py              # PDF (1/2-col) / DOCX / TXT parser & in-text context tracer
+│   ├── db_pubmed.py              # PubMed two-pass ecitmatch + efetch XML
+│   ├── db_crossref.py            # Crossref DOI / bibliographic / deep title search
+│   ├── db_openalex.py            # OpenAlex batch DOI scan + title search fallback
+│   ├── db_retraction_watch.py    # Retraction Watch CSV/GZ auto-updater & triple index
+│   ├── pipeline.py               # 4-stage verification orchestrator & 5-level classifier
+│   ├── reporter.py               # 4-Sheet Excel & Word audit report generator
+│   └── utils.py                  # NFKD normalization, similarity metrics, thread-safe HttpClient
+├── tests/test_core.py            # 12 offline unit tests
+├── benchmarks/                   # Public 26-ref benchmark dataset, script & verified JSON results
+└── docs/                         # Bilingual docs & vector architecture diagrams (EN & ZH)
 ```
 
 ---
 
-## 数据来源与致谢
+## Data Sources & Acknowledgements
 
-本工具检索的四大开放学术数据源均归属其各自官方机构：
+All four queried open scholarly data sources remain the property of their respective maintainers:
 - **NCBI PubMed** — [E-utilities API](https://www.ncbi.nlm.nih.gov/books/NBK25501/)
 - **Crossref** — [REST API](https://api.crossref.org/)
 - **OpenAlex** — [OpenAlex API](https://docs.openalex.org/)
-- **Retraction Watch Database** — 由 [Crossref](https://www.crossref.org/) 与 [The Center for Scientific Integrity (Retraction Watch)](https://retractionwatch.com/) 基于 **CC0 1.0 Public Domain** 开放维护（[`crossref/retraction-watch-data`](https://gitlab.com/crossref/retraction-watch-data)）
+- **Retraction Watch Database** — maintained openly under **CC0 1.0 Public Domain** by [Crossref](https://www.crossref.org/) and [The Center for Scientific Integrity (Retraction Watch)](https://retractionwatch.com/) ([`crossref/retraction-watch-data`](https://gitlab.com/crossref/retraction-watch-data))
 
-> **免责声明**：自动化核查结果仅供审稿与自查辅助参考，最终学术判定（特别是冷门书籍、网页链接或非英文文献）仍应结合原文与官方撤稿声明进行人工复核。
+> **Disclaimer**: Automated audit results are intended to assist editorial screening and author self-checks. Final scholarly decisions—especially for non-English journals, unindexed book chapters, or web URLs—should always be verified manually against the original publications and official notices.
 
-## 许可协议
+## License
 
-本项目采用 **[MIT + No Capture License (MITNC-1.1)](LICENSE)** 协议发布（Copyright © 2026 JOA0O）。
+Released under the **[MIT + No Capture License (MITNC-1.1)](LICENSE)** — Copyright © 2026 JOA0O.

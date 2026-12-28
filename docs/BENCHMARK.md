@@ -1,5 +1,7 @@
 # 评测基准报告 (Benchmark Report)
 
+> [English](BENCHMARK.en.md) | **简体中文**
+
 本报告基于公开、完全脱敏且可一键复现的测试基准集 **`RefIntegrity-Public-Bench-26`**，对 **Ref Integrity Checker v1.1.0** 的四库联合核查能力、防误报消歧机制、AI 虚假文献检出率及各阶段吞吐耗时进行端到端实测。
 
 > 所有原始测试数据与实测输出均公开在 [`benchmarks/benchmark_refs.txt`](../benchmarks/benchmark_refs.txt)、[`benchmarks/ground_truth.json`](../benchmarks/ground_truth.json) 与 [`benchmarks/benchmark_results.json`](../benchmarks/benchmark_results.json) 中，可随时本地复现。
