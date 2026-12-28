@@ -67,3 +67,17 @@ The atmosphere balances **modern Microsoft Fluent Design translucency** (a cool,
 - **Viewport-Locked Desktop Architecture (`100vw × 100vh`)**: Outer frame never scrolls; only the central data table body, the Evidence Inspector body, and secondary view panes scroll independently with slim `6px` rounded scrollbars.
 - **Balanced Tri-Column Hierarchy**: Fixed `220px` Mica sidebar (navigation & 4-DB status) → Fluid central workspace (import/DOI bar, 4-column KPI strip, dense sortable table) → Fixed `370px` docked Evidence Inspector drawer (collapsible on narrower windows).
 - **Disciplined Spacing Grid**: `12px`–`14px` outer workspace padding and inter-card gaps (`gap-3`), `10px`–`14px` internal card padding, keeping 16:9 widescreen screens (1280×720 up to 2560×1440) crisp, breathable, and immediately actionable.
+
+---
+
+## 6. Brand Identity & App Icon
+
+- **Design Language**: Sculptural Apple macOS first-party aesthetic (inspired by Preview, Pages, and Notes) — zero shield clutter, zero cartoon stickers, zero text.
+- **Asset Paths**:
+  - High-resolution transparent PNG (`512×512`): `assets/app-icon.png` (and `frontend/public/app-icon.png`)
+  - Multi-layer Windows Icon (`16 / 24 / 32 / 48 / 64 / 128 / 256 px`): `assets/app-icon.ico`
+  - Stitch Master Reference (`1024×1024`): `.stitch/designs/app-icon-apple-raw.png` (`ed64ca4476364768ac1beb969ed1d03f`)
+- **Material & Color Separation**:
+  - **Squircle Container**: Deep Midnight Navy gradient (`#0F2942` → `#081828`) with subtle top-edge specular rim light for crisp legibility on both Light and Dark Windows 11 taskbars.
+  - **Academic Document Motif**: Warm Matte Ivory Pearl (`#FCFBF7` → `#EAE6DC`) with gentle 3D thickness, soft top-right page curl, and three debossed warm-taupe geometric lines.
+  - **Inspection Lens Motif**: Brushed Anodized Emerald-Jade (`#10B981` → `#047857`) metallic rim and handle framing a crystal-clear optical glass lens with realistic curved refraction.

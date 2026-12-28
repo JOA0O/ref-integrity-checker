@@ -15,6 +15,10 @@ frontend_dist = Path("frontend/dist")
 if frontend_dist.exists():
     extra_datas.append((str(frontend_dist), "frontend/dist"))
 
+app_icon_ico = Path("assets/app-icon.ico")
+if app_icon_ico.exists():
+    extra_datas.append((str(app_icon_ico), "assets"))
+
 a = Analysis(
     ["desktop_app.py"],
     pathex=["."],
@@ -73,6 +77,7 @@ exe = EXE(
     a.datas,
     [],
     name="RefIntegrityChecker-v2.0.0-win64",
+    icon=str(app_icon_ico) if app_icon_ico.exists() else None,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

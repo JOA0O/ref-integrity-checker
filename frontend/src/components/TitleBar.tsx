@@ -1,5 +1,5 @@
 import React from 'react';
-import { Languages, Minus, Moon, ShieldCheck, Square, Sun, X } from 'lucide-react';
+import { Languages, Minus, Moon, Square, Sun, X } from 'lucide-react';
 import { APP_VERSION, UI_TEXT } from '../data/mockData';
 import type { RwDatabaseStatus, ThemeMode, UiLang } from '../types/audit';
 
@@ -36,9 +36,11 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         onClick={onGoHome}
         className="flex items-center gap-2 pywebview-no-drag hover:opacity-85 transition-opacity"
       >
-        <div className="w-5 h-5 rounded bg-primary-container dark:bg-sky-600 flex items-center justify-center text-on-primary shadow-sm">
-          <ShieldCheck className="w-3.5 h-3.5" />
-        </div>
+        <img
+          src="./app-icon.png"
+          alt="Ref Integrity Checker"
+          className="w-5 h-5 rounded-[4px] object-contain shrink-0"
+        />
         <span className="text-xs font-bold tracking-tight text-primary dark:text-slate-100">
           {t.appTitle}
         </span>

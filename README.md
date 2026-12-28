@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/app-icon.png" width="96" height="96" alt="Ref Integrity Checker App Icon" />
+</p>
+
 <h1 align="center">Ref Integrity Checker</h1>
 
 <p align="center">

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/app-icon.png" width="96" height="96" alt="Ref Integrity Checker 应用图标" />
+</p>
+
 <h1 align="center">Ref Integrity Checker · 参考文献撤稿与真实性四库核查工具</h1>
 
 <p align="center">

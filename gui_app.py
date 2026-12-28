@@ -52,6 +52,14 @@ class RefCheckerApp(tk.Tk):
         self.geometry("880x680")
         self.minsize(780, 600)
         self.configure(bg=BG_LIGHT)
+        try:
+            ico_candidate = get_app_dir() / "assets" / "app-icon.ico"
+            if not ico_candidate.exists() and hasattr(sys, "_MEIPASS"):
+                ico_candidate = Path(sys._MEIPASS) / "assets" / "app-icon.ico"
+            if ico_candidate.exists():
+                self.iconbitmap(str(ico_candidate))
+        except Exception:
+            pass
 
         self.log_queue: queue.Queue[str] = queue.Queue()
         self.is_running = False

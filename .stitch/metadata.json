@@ -25,6 +25,16 @@
       "height": 2048,
       "htmlPath": ".stitch/designs/batch-check.html",
       "screenshotPath": ".stitch/designs/batch-check.png"
+    },
+    "app-icon": {
+      "screenId": "ed64ca4476364768ac1beb969ed1d03f",
+      "sourceScreen": "projects/15647269826421712535/screens/ed64ca4476364768ac1beb969ed1d03f",
+      "label": "Ref Integrity Checker — Apple-Style Squircle App Icon",
+      "width": 1024,
+      "height": 1024,
+      "screenshotPath": ".stitch/designs/app-icon-apple-raw.png",
+      "exportPng": "assets/app-icon.png",
+      "exportIco": "assets/app-icon.ico"
     }
   }
 }
