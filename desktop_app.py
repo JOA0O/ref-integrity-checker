@@ -79,6 +79,7 @@ def _ensure_safe_stdio() -> Path:
 
 APP_LOG_PATH = _ensure_safe_stdio()
 
+from desktop_state import DesktopState
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.serving import make_server
 
@@ -143,43 +144,17 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 
-def load_settings() -> dict[str, Any]:
-    data = dict(DEFAULT_SETTINGS)
-    if CONFIG_PATH.exists():
-        try:
-            loaded = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                data.update({k: loaded[k] for k in DEFAULT_SETTINGS if k in loaded})
-        except Exception:
-            pass
-    return data
+_store = DesktopState(CONFIG_PATH, HISTORY_PATH, DEFAULT_SETTINGS)
+load_settings = _store.load_settings
+load_history = _store.load_history
+
+
+def _normalize_settings(cur: dict[str, Any]) -> None:
+    cur["workers"] = max(1, min(16, int(cur.get("workers") or 8)))
 
 
 def save_settings(payload: dict[str, Any]) -> dict[str, Any]:
-    cur = load_settings()
-    for k in DEFAULT_SETTINGS:
-        if k in payload:
-            cur[k] = payload[k]
-    cur["workers"] = max(1, min(16, int(cur.get("workers") or 8)))
-    CONFIG_PATH.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
-    return cur
-
-
-def load_history() -> list[dict[str, Any]]:
-    if HISTORY_PATH.exists():
-        try:
-            items = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
-            if isinstance(items, list):
-                return items[:50]
-        except Exception:
-            pass
-    return []
-
-
-def append_history(entry: dict[str, Any]) -> None:
-    items = load_history()
-    items.insert(0, entry)
-    HISTORY_PATH.write_text(json.dumps(items[:50], ensure_ascii=False, indent=2), encoding="utf-8")
+    return _store.save_settings(payload, _normalize_settings)
 
 
 class JobLogStream:
@@ -465,13 +440,16 @@ def create_app(state: BackendState) -> Flask:
                 }
                 result["deliverables"] = deliverables
 
-                append_history({
-                    "id": job["job_id"],
-                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "input_label": input_path.name if input_path.is_file() else f"{input_path.name}/ ({len(files)} files)",
-                    "summary": result["summary"],
-                    "deliverables": deliverables,
-                })
+                try:
+                    _store.append_history({
+                        "id": job["job_id"],
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "input_label": input_path.name if input_path.is_file() else f"{input_path.name}/ ({len(files)} files)",
+                        "summary": result["summary"],
+                        "deliverables": deliverables,
+                    })
+                except (OSError, ValueError, TypeError) as exc:
+                    print(f"[Warning] Reports saved, but history was not updated: {exc}", flush=True)
                 print(f"\n[Done] Deliverables written to {out_dir}", flush=True)
 
             stream.flush()
