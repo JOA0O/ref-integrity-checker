@@ -17,7 +17,7 @@
   <a href="https://github.com/JOA0O/ref-integrity-checker/releases"><img src="https://img.shields.io/badge/release-v2.0.2-0F2942?style=flat-square" alt="Release v2.0.2" /></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square" alt="Python 3.10+" />
   <a href="docs/BENCHMARK.md"><img src="https://img.shields.io/badge/Bench--26_Accuracy-100%25_(26%2F26)-2E7D32?style=flat-square" alt="Benchmark 100%" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.1-475569?style=flat-square" alt="License: MITNC-1.1" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0284C7?style=flat-square" alt="License: MIT" /></a>
 </p>
 
 ---
@@ -175,4 +175,4 @@ ref-integrity-checker/
 
 ## 许可协议
 
-本项目采用 **[MIT + No Capture License (MITNC-1.1)](LICENSE)** 协议发布（Copyright © 2026 JOA0O）。
+本项目采用 **[MIT License](LICENSE)** 开源协议发布（Copyright © 2026–2027 JOA0O）。
